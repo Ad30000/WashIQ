@@ -1,0 +1,221 @@
+﻿@model IEnumerable<Smart_X_system.Models.Telemetry>
+
+@{
+    ViewData["Title"] = "Telemetry";
+}
+
+<div class="telemetry-page">
+
+    <div class="page-header">
+
+        <div>
+            <span class="page-eyebrow">SMART-X / LIVE TELEMETRY</span>
+
+            <h1>Telemetry Dashboard</h1>
+
+            <p>
+                Monitor the latest sensor readings from the Smart-X
+                washing machine environment.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="telemetry-summary">
+
+        <div class="summary-card">
+            <span class="summary-label">Devices Reporting</span>
+
+            <strong>
+                @Model.Count()
+            </strong>
+        </div>
+
+
+        <div class="summary-card">
+            <span class="summary-label">Normal</span>
+
+            <strong>
+                @Model.Count(t => t.Status == "Normal")
+            </strong>
+        </div>
+
+
+        <div class="summary-card">
+            <span class="summary-label">Warnings</span>
+
+            <strong>
+                @Model.Count(t => t.Status == "Warning")
+            </strong>
+        </div>
+
+
+        <div class="summary-card">
+            <span class="summary-label">Disconnected</span>
+
+            <strong>
+                @Model.Count(t => !t.IsConnected)
+            </strong>
+        </div>
+
+    </div>
+
+
+    <div class="section-header">
+
+        <div>
+            <h2>Latest Sensor Readings</h2>
+
+            <p>
+                Most recent telemetry received from each registered device.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="telemetry-grid">
+
+        @foreach (var telemetry in Model)
+        {
+            <article class="telemetry-card">
+
+                <div class="telemetry-card-header">
+
+                    <div>
+                        <span class="telemetry-device-label">
+                            DEVICE
+                        </span>
+
+                        <h3>
+                            @telemetry.DeviceId
+                        </h3>
+                    </div>
+
+
+                    @if (telemetry.Status == "Warning")
+                    {
+                        <a asp-controller="Context"
+                           asp-action="Assess"
+                           asp-route-deviceId="@telemetry.DeviceId"
+                           class="telemetry-status warning"
+                           style="text-decoration: none;">
+
+                            <span class="status-dot"></span>
+                            Investigate Warning
+
+                        </a>
+                    }
+                    else if (!telemetry.IsConnected)
+                    {
+                        <span class="telemetry-status disconnected">
+                            <span class="status-dot"></span>
+                            Disconnected
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="telemetry-status normal">
+                            <span class="status-dot"></span>
+                            Normal
+                        </span>
+                    }
+
+                </div>
+
+
+                <div class="reading-grid">
+
+                    <div class="reading">
+
+                        <span class="reading-icon">
+                            🌡️
+                        </span>
+
+                        <span class="reading-label">
+                            Temperature
+                        </span>
+
+                        <strong>
+                            @(telemetry.Temperature?.ToString("0.0") ?? "N/A")
+                            °C
+                        </strong>
+
+                    </div>
+
+
+                    <div class="reading">
+
+                        <span class="reading-icon">
+                            💧
+                        </span>
+
+                        <span class="reading-label">
+                            Water Level
+                        </span>
+
+                        <strong>
+                            @(telemetry.WaterLevel?.ToString("0.0") ?? "N/A")
+                            %
+                        </strong>
+
+                    </div>
+
+
+                    <div class="reading">
+
+                        <span class="reading-icon">
+                            📳
+                        </span>
+
+                        <span class="reading-label">
+                            Vibration
+                        </span>
+
+                        <strong>
+                            @(telemetry.Vibration?.ToString("0.00") ?? "N/A")
+                        </strong>
+
+                    </div>
+
+
+                    <div class="reading">
+
+                        <span class="reading-icon">
+                            🔌
+                        </span>
+
+                        <span class="reading-label">
+                            Connection
+                        </span>
+
+                        <strong>
+                            @(telemetry.IsConnected ? "Online" : "Offline")
+                        </strong>
+
+                    </div>
+
+                </div>
+
+
+                <div class="telemetry-footer">
+
+                    <span>
+                        Last reading
+                    </span>
+
+                    <strong>
+                        @telemetry.RecordedAt
+                        .ToLocalTime()
+                        .ToString("dd MMM yyyy HH:mm:ss")
+                    </strong>
+
+                </div>
+
+            </article>
+        }
+
+    </div>
+
+</div>

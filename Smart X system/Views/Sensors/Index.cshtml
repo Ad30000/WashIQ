@@ -1,0 +1,171 @@
+﻿@model IEnumerable<Smart_X_system.Models.Sensor>
+
+@{
+    ViewData["Title"] = "Sensor Data Ingestion";
+}
+
+<div class="sensor-page">
+
+    <div class="page-header">
+
+        <div>
+            <span class="page-eyebrow">SMART-X / TELEMETRY</span>
+
+            <h1>Sensor Data Ingestion</h1>
+
+            <p>
+                Register and monitor connected IoT sensors across the
+                Smart-X environment.
+            </p>
+        </div>
+
+        <a asp-controller="Sensors"
+           asp-action="Register"
+           class="primary-button">
+            <span>+</span>
+            Register Sensor
+        </a>
+
+    </div>
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="success-alert">
+            <span>✓</span>
+
+            <div>
+                <strong>Sensor registered</strong>
+                <p>@TempData["SuccessMessage"]</p>
+            </div>
+        </div>
+    }
+
+
+    <div class="sensor-summary">
+
+        <div class="summary-card">
+            <span class="summary-label">Registered Sensors</span>
+            <strong>@Model.Count()</strong>
+        </div>
+
+        <div class="summary-card">
+            <span class="summary-label">Connected</span>
+            <strong>
+                @Model.Count(sensor => sensor.IsConnected)
+            </strong>
+        </div>
+
+        <div class="summary-card">
+            <span class="summary-label">Disconnected</span>
+            <strong>
+                @Model.Count(sensor => !sensor.IsConnected)
+            </strong>
+        </div>
+
+    </div>
+
+
+    <div class="section-header">
+
+        <div>
+            <h2>Registered Devices</h2>
+
+            <p>
+                Current sensors registered within the Smart-X gateway.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="sensor-grid">
+
+        @foreach (var sensor in Model)
+        {
+            <article class="sensor-card">
+
+                <div class="sensor-card-header">
+
+                    <div class="sensor-device">
+
+                        <div class="sensor-icon">
+                            📡
+                        </div>
+
+                        <div>
+                            <h3>@sensor.DeviceId</h3>
+
+                            <span>
+                                @sensor.SensorType
+                            </span>
+                        </div>
+
+                    </div>
+
+
+                    @if (sensor.IsConnected)
+                    {
+                        <span class="connection-status connected">
+                            <span class="status-dot"></span>
+                            Connected
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="connection-status disconnected">
+                            <span class="status-dot"></span>
+                            Disconnected
+                        </span>
+                    }
+
+                </div>
+
+
+                <div class="sensor-details">
+
+                    <div class="detail-row">
+                        <span>MAC Address</span>
+                        <strong>@sensor.MacAddress</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Location</span>
+                        <strong>@sensor.DeploymentLocation</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Category</span>
+                        <strong>@sensor.Category</strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Last Seen</span>
+                        <strong>
+                            @sensor.LastSeen.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")
+                        </strong>
+                    </div>
+
+                </div>
+
+
+                <div class="sensor-card-footer">
+
+                    <a href="#"
+                       class="secondary-button">
+                        View Telemetry
+                    </a>
+
+                    <a href="#"
+                       class="text-button">
+                        Details →
+                    </a>
+
+                </div>
+
+            </article>
+        }
+
+    </div>
+
+</div>

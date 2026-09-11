@@ -1,0 +1,151 @@
+﻿@{
+    ViewData["Title"] = "Smart-X Gateway";
+}
+
+<div class="smartx-gateway">
+
+    <section class="hero-section">
+        <div class="hero-content">
+            <span class="system-badge">SMART-X IoT ECOSYSTEM</span>
+
+            <h1>Smart-X</h1>
+
+            <p class="hero-subtitle">
+                IoT Monitoring &amp; Management Gateway
+            </p>
+
+            <p class="hero-description">
+                Monitor sensor telemetry, manage connected devices,
+                and receive context-aware recommendations for
+                abnormal system conditions.
+            </p>
+        </div>
+    </section>
+
+
+    <section class="system-status">
+        <div class="status-indicator"></div>
+
+        <div>
+            <strong>Gateway Status</strong>
+            <span>Ready</span>
+        </div>
+    </section>
+
+
+    <section class="pillars-section">
+
+        <div class="section-heading">
+            <h2>System Modules</h2>
+
+            <p>
+                Select an available Smart-X module to continue.
+            </p>
+        </div>
+
+
+        <div class="pillar-grid">
+
+            <!-- Part 1 -->
+            <article class="pillar-card active">
+
+                <div class="pillar-icon">
+                    📡
+                </div>
+
+                <div class="pillar-content">
+
+                    <span class="pillar-status active-status">
+                        AVAILABLE
+                    </span>
+
+                    <h3>
+                        Sensor Data Ingestion &amp; Telemetry
+                    </h3>
+
+                    <p>
+                        Register IoT sensors, submit telemetry data,
+                        monitor sensor conditions and identify
+                        abnormal readings.
+                    </p>
+
+                    <a asp-controller="Sensors"
+                       asp-action="Index"
+                       class="pillar-button">
+                        Open Module
+                        <span>→</span>
+                    </a>
+
+                </div>
+
+            </article>
+
+
+            <!-- Part 2 -->
+            <article class="pillar-card disabled">
+
+                <div class="pillar-icon">
+                    ⚡
+                </div>
+
+                <div class="pillar-content">
+
+                    <span class="pillar-status locked-status">
+                        PART 2
+                    </span>
+
+                    <h3>
+                        Real-Time Command Stream &amp; History
+                    </h3>
+
+                    <p>
+                        Monitor real-time commands, issue manual
+                        overrides and review command history.
+                    </p>
+
+                    <button class="pillar-button disabled-button"
+                            disabled>
+                        🔒 Locked
+                    </button>
+
+                </div>
+
+            </article>
+
+
+            <!-- Part 3 -->
+            <article class="pillar-card disabled">
+
+                <div class="pillar-icon">
+                    🕸️
+                </div>
+
+                <div class="pillar-content">
+
+                    <span class="pillar-status locked-status">
+                        FINAL POE
+                    </span>
+
+                    <h3>
+                        Network Topology &amp; Mesh Routing
+                    </h3>
+
+                    <p>
+                        Visualise IoT mesh nodes, analyse network
+                        connections and optimise routing paths.
+                    </p>
+
+                    <button class="pillar-button disabled-button"
+                            disabled>
+                        🔒 Locked
+                    </button>
+
+                </div>
+
+            </article>
+
+        </div>
+
+    </section>
+
+</div>

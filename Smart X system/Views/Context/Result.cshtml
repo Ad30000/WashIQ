@@ -1,0 +1,67 @@
+﻿@{
+    ViewData["Title"] = "Smart-X Recommendation";
+}
+
+<div class="recommendation-page">
+
+    <div class="recommendation-card">
+
+        <div class="recommendation-icon">
+            ✓
+        </div>
+
+        <span class="page-eyebrow">
+            SMART-X / RECOMMENDATION
+        </span>
+
+        <h1>Contextual Recommendation</h1>
+
+        <p class="recommendation-intro">
+            Smart-X combined the sensor condition with the context
+            you provided.
+        </p>
+
+
+        <div class="recommendation-condition">
+
+            <span>Device</span>
+            <strong>@ViewBag.DeviceId</strong>
+
+            <span>Detected condition</span>
+            <strong>@ViewBag.AlertType</strong>
+
+        </div>
+
+
+        <div class="recommendation-result">
+
+            <span class="recommendation-label">
+                Recommended Action
+            </span>
+
+            <p>
+                @TempData["Recommendation"]
+            </p>
+
+        </div>
+
+
+        <div class="recommendation-actions">
+
+            <a asp-controller="Telemetry"
+               asp-action="Index"
+               class="secondary-button">
+                Back to Telemetry
+            </a>
+
+            <a asp-controller="Dashboard"
+               asp-action="Index"
+               class="primary-button">
+                Dashboard
+            </a>
+
+        </div>
+
+    </div>
+
+</div>

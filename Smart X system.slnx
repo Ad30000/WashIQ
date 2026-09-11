@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="Smart X system API/Smart X system API.csproj" />
+  <Project Path="Smart X system/Smart X system.csproj" />
+</Solution>

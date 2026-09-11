@@ -1,0 +1,237 @@
+﻿@model Smart_X_system.Models.ContextAssessmentViewModel
+
+@{
+    ViewData["Title"] = "Context Assessment";
+}
+
+<div class="context-page">
+
+    <div class="context-header">
+
+        <span class="page-eyebrow">
+            SMART-X / CONTEXT ASSESSMENT
+        </span>
+
+        <h1>Help Smart-X Understand the Situation</h1>
+
+        <p>
+            Smart-X detected an abnormal sensor reading and needs
+            additional information before providing a recommendation.
+        </p>
+
+    </div>
+
+
+    <div class="context-alert">
+
+        <div class="context-alert-icon">
+            ⚠
+        </div>
+
+        <div>
+            <span>Detected condition</span>
+
+            <strong>
+                @Model.AlertType
+            </strong>
+
+            <p>
+                Device: @Model.DeviceId
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="context-layout">
+
+        <section class="context-card">
+
+            <form asp-action="Assess" method="post">
+
+                @Html.AntiForgeryToken()
+
+                <input asp-for="DeviceId" type="hidden" />
+                <input asp-for="AlertType" type="hidden" />
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary">
+                </div>
+
+
+                <div class="question">
+
+                    <span class="question-number">
+                        01
+                    </span>
+
+                    <div class="question-content">
+
+                        <h2>
+                            Is the washing machine currently spinning?
+                        </h2>
+
+                        <p>
+                            This helps Smart-X determine whether the
+                            vibration reading occurred during the spin cycle.
+                        </p>
+
+
+                        <div class="option-group">
+
+                            <label class="context-option">
+
+                                <input asp-for="IsSpinning"
+                                       type="radio"
+                                       value="Yes" />
+
+                                <span>
+                                    Yes
+                                </span>
+
+                            </label>
+
+
+                            <label class="context-option">
+
+                                <input asp-for="IsSpinning"
+                                       type="radio"
+                                       value="No" />
+
+                                <span>
+                                    No
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                        <span asp-validation-for="IsSpinning"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="question">
+
+                    <span class="question-number">
+                        02
+                    </span>
+
+                    <div class="question-content">
+
+                        <h2>
+                            Is the current load unusually large or uneven?
+                        </h2>
+
+                        <p>
+                            An uneven load may cause excessive vibration
+                            during the spin cycle.
+                        </p>
+
+
+                        <div class="option-group">
+
+                            <label class="context-option">
+
+                                <input asp-for="IsUnevenLoad"
+                                       type="radio"
+                                       value="Yes" />
+
+                                <span>
+                                    Yes
+                                </span>
+
+                            </label>
+
+
+                            <label class="context-option">
+
+                                <input asp-for="IsUnevenLoad"
+                                       type="radio"
+                                       value="No" />
+
+                                <span>
+                                    No
+                                </span>
+
+                            </label>
+
+
+                            <label class="context-option">
+
+                                <input asp-for="IsUnevenLoad"
+                                       type="radio"
+                                       value="NotSure" />
+
+                                <span>
+                                    I'm not sure
+                                </span>
+
+                            </label>
+
+                        </div>
+
+                        <span asp-validation-for="IsUnevenLoad"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="context-actions">
+
+                    <a asp-controller="Telemetry"
+                       asp-action="Index"
+                       class="secondary-button">
+                        Back to Telemetry
+                    </a>
+
+                    <button type="submit"
+                            class="primary-button">
+                        Analyse Situation →
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <aside class="context-info">
+
+            <div class="information-icon">
+                💡
+            </div>
+
+            <h2>Why is Smart-X asking?</h2>
+
+            <p>
+                Sensor readings provide information about the machine,
+                but they may not always explain why an abnormal condition
+                occurred.
+            </p>
+
+            <p>
+                Your answers provide additional context that Smart-X can
+                combine with the sensor data before generating a
+                recommendation.
+            </p>
+
+        </aside>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

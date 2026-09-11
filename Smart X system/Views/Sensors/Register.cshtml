@@ -1,0 +1,244 @@
+﻿@model Smart_X_system.Models.Sensor
+
+@{
+    ViewData["Title"] = "Register Sensor";
+}
+
+<div class="registration-page">
+
+    <div class="page-header">
+
+        <div>
+            <span class="page-eyebrow">SMART-X / SENSOR MANAGEMENT</span>
+
+            <h1>Register Sensor</h1>
+
+            <p>
+                Add a new IoT device to the Smart-X monitoring environment.
+            </p>
+        </div>
+
+    </div>
+
+
+    <div class="registration-layout">
+
+        <section class="registration-card">
+
+            <form asp-action="Register"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="validation-summary">
+                </div>
+
+
+                <div class="form-section">
+
+                    <h2>Device Information</h2>
+
+                    <p>
+                        Enter the identifying information for the IoT device.
+                    </p>
+
+
+                    <div class="form-group">
+
+                        <label asp-for="DeviceId"></label>
+
+                        <input asp-for="DeviceId"
+                               class="form-control"
+                               placeholder="ESP32-001" />
+
+                        <span asp-validation-for="DeviceId"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label asp-for="MacAddress"></label>
+
+                        <input asp-for="MacAddress"
+                               class="form-control"
+                               placeholder="AA:BB:CC:DD:EE:01" />
+
+                        <span asp-validation-for="MacAddress"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-section">
+
+                    <h2>Deployment</h2>
+
+                    <p>
+                        Describe where the sensor is deployed within the
+                        Smart-X environment.
+                    </p>
+
+
+                    <div class="form-group">
+
+                        <label asp-for="DeploymentLocation"></label>
+
+                        <input asp-for="DeploymentLocation"
+                               class="form-control"
+                               placeholder="Laundry Room 1" />
+
+                        <span asp-validation-for="DeploymentLocation"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label asp-for="Category"></label>
+
+                        <select asp-for="Category"
+                                class="form-control">
+
+                            <option value="">
+                                Select a category
+                            </option>
+
+                            <option value="Environmental">
+                                Environmental
+                            </option>
+
+                            <option value="Power Consumption">
+                                Power Consumption
+                            </option>
+
+                            <option value="Actuator">
+                                Actuator
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="Category"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label asp-for="SensorType"></label>
+
+                        <select asp-for="SensorType"
+                                class="form-control">
+
+                            <option value="">
+                                Select sensor type
+                            </option>
+
+                            <option value="Temperature">
+                                Temperature
+                            </option>
+
+                            <option value="Water Level">
+                                Water Level
+                            </option>
+
+                            <option value="Vibration">
+                                Vibration
+                            </option>
+
+                            <option value="Power">
+                                Power
+                            </option>
+
+                            <option value="Connection">
+                                Connection Status
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="SensorType"
+                              class="validation-message">
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="form-actions">
+
+                    <a asp-action="Index"
+                       class="secondary-button">
+                        Cancel
+                    </a>
+
+                    <button type="submit"
+                            class="primary-button">
+                        Register Sensor
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <aside class="information-card">
+
+            <div class="information-icon">
+                📡
+            </div>
+
+            <h2>Smart-X Sensor</h2>
+
+            <p>
+                Registered sensors can later provide telemetry such as
+                temperature, water level, vibration and connection status.
+            </p>
+
+            <div class="info-list">
+
+                <div>
+                    <strong>Device ID</strong>
+                    <span>Unique sensor identifier</span>
+                </div>
+
+                <div>
+                    <strong>MAC Address</strong>
+                    <span>Network hardware identifier</span>
+                </div>
+
+                <div>
+                    <strong>Location</strong>
+                    <span>Physical deployment location</span>
+                </div>
+
+                <div>
+                    <strong>Category</strong>
+                    <span>Sensor classification</span>
+                </div>
+
+            </div>
+
+        </aside>
+
+    </div>
+
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

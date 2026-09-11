@@ -1,0 +1,1179 @@
+/* =========================================================
+   SMART-X GATEWAY
+   ========================================================= */
+
+.smartx-gateway {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 50px 24px 70px;
+}
+
+
+/* Hero */
+
+.hero-section {
+    text-align: center;
+    padding: 40px 20px 30px;
+}
+
+.system-badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 8px 14px;
+    border: 1px solid #d1d5db;
+    border-radius: 999px;
+    margin-bottom: 20px;
+}
+
+.hero-section h1 {
+    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-weight: 800;
+    letter-spacing: -3px;
+    margin: 0;
+}
+
+.hero-subtitle {
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 10px 0;
+}
+
+.hero-description {
+    max-width: 700px;
+    margin: 18px auto 0;
+    color: #6b7280;
+    line-height: 1.7;
+}
+
+
+/* Gateway status */
+
+.system-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 400px;
+    margin: 20px auto 50px;
+    padding: 14px 18px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.status-indicator {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+.system-status strong,
+.system-status span {
+    display: block;
+}
+
+.system-status span {
+    font-size: 0.85rem;
+    color: #6b7280;
+    margin-top: 2px;
+}
+
+
+/* Section heading */
+
+.section-heading {
+    margin-bottom: 25px;
+}
+
+    .section-heading h2 {
+        font-size: 1.8rem;
+        margin-bottom: 6px;
+    }
+
+    .section-heading p {
+        color: #6b7280;
+    }
+
+
+/* Pillars */
+
+.pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.pillar-card {
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    min-height: 330px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #ffffff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+    .pillar-card.active:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .pillar-card.disabled {
+        opacity: 0.6;
+        background: #f9fafb;
+    }
+
+.pillar-icon {
+    font-size: 2rem;
+    margin-bottom: 20px;
+}
+
+.pillar-content {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+.pillar-status {
+    width: fit-content;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    padding: 5px 9px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+}
+
+.active-status {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.locked-status {
+    background: #e5e7eb;
+    color: #4b5563;
+}
+
+.pillar-content h3 {
+    font-size: 1.25rem;
+    line-height: 1.35;
+    margin-bottom: 12px;
+}
+
+.pillar-content p {
+    color: #6b7280;
+    line-height: 1.6;
+    flex-grow: 1;
+}
+
+.pillar-button {
+    display: inline-flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 9px;
+    text-decoration: none;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.active .pillar-button {
+    background: #111827;
+    color: #ffffff;
+}
+
+.disabled-button {
+    background: #e5e7eb;
+    color: #6b7280;
+    cursor: not-allowed;
+}
+
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .pillar-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .pillar-card {
+        min-height: auto;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .smartx-gateway {
+        padding: 30px 16px 50px;
+    }
+
+    .hero-section h1 {
+        letter-spacing: -2px;
+    }
+}
+
+/* =========================================================
+   SMART-X SENSOR DASHBOARD
+   ========================================================= */
+
+.sensor-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 45px 24px 70px;
+}
+
+
+/* Page header */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 30px;
+    margin-bottom: 35px;
+}
+
+.page-eyebrow {
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    color: #6b7280;
+}
+
+.page-header h1 {
+    margin: 8px 0;
+    font-size: 2.4rem;
+    letter-spacing: -1px;
+}
+
+.page-header p {
+    margin: 0;
+    color: #6b7280;
+}
+
+
+/* Buttons */
+
+.primary-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 18px;
+    border-radius: 9px;
+    background: #111827;
+    color: white;
+    text-decoration: none;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .primary-button:hover {
+        color: white;
+        opacity: 0.9;
+    }
+
+.secondary-button {
+    padding: 9px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    color: #111827;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.text-button {
+    color: #374151;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+
+/* Success alert */
+
+.success-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 18px;
+    margin-bottom: 30px;
+    border: 1px solid #bbf7d0;
+    border-radius: 10px;
+    background: #f0fdf4;
+}
+
+    .success-alert > span {
+        font-size: 1.2rem;
+    }
+
+    .success-alert strong,
+    .success-alert p {
+        display: block;
+    }
+
+    .success-alert p {
+        margin: 2px 0 0;
+        color: #166534;
+        font-size: 0.9rem;
+    }
+
+
+/* Summary */
+
+.sensor-summary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+    margin-bottom: 45px;
+}
+
+.summary-card {
+    padding: 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.summary-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #6b7280;
+    font-size: 0.85rem;
+}
+
+.summary-card strong {
+    font-size: 1.8rem;
+}
+
+
+/* Section */
+
+.section-header {
+    margin-bottom: 20px;
+}
+
+    .section-header h2 {
+        margin-bottom: 5px;
+    }
+
+    .section-header p {
+        margin: 0;
+        color: #6b7280;
+    }
+
+
+/* Sensor cards */
+
+.sensor-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.sensor-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.sensor-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 22px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.sensor-device {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.sensor-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    background: #f3f4f6;
+}
+
+.sensor-device h3 {
+    margin: 0 0 3px;
+    font-size: 1.05rem;
+}
+
+.sensor-device span {
+    color: #6b7280;
+    font-size: 0.8rem;
+}
+
+
+/* Connection status */
+
+.connection-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+    .connection-status.connected {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+    .connection-status.disconnected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+.status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+
+/* Details */
+
+.sensor-details {
+    padding: 18px 22px;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+    .detail-row:last-child {
+        border-bottom: none;
+    }
+
+    .detail-row span {
+        color: #6b7280;
+        font-size: 0.8rem;
+    }
+
+    .detail-row strong {
+        font-size: 0.8rem;
+        text-align: right;
+    }
+
+
+/* Footer */
+
+.sensor-card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 22px;
+    background: #f9fafb;
+}
+
+
+/* Responsive */
+
+@media (max-width: 950px) {
+
+    .sensor-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .sensor-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .sensor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sensor-card-header {
+        flex-direction: column;
+    }
+}
+
+/* =========================================================
+   SMART-X SENSOR REGISTRATION
+   ========================================================= */
+
+.registration-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px 24px 70px;
+}
+
+.registration-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+}
+
+.registration-card,
+.information-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.registration-card {
+    padding: 30px;
+}
+
+.form-section {
+    padding-bottom: 25px;
+    margin-bottom: 25px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+    .form-section:last-of-type {
+        margin-bottom: 0;
+    }
+
+    .form-section h2 {
+        margin-bottom: 5px;
+        font-size: 1.2rem;
+    }
+
+    .form-section > p {
+        margin-bottom: 22px;
+        color: #6b7280;
+        font-size: 0.9rem;
+    }
+
+.form-group {
+    margin-bottom: 18px;
+}
+
+    .form-group label {
+        display: block;
+        margin-bottom: 7px;
+        font-weight: 700;
+        font-size: 0.85rem;
+    }
+
+.form-control {
+    width: 100%;
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+    .form-control:focus {
+        outline: none;
+        border-color: #6b7280;
+        box-shadow: 0 0 0 3px rgba(107, 114, 128, 0.12);
+    }
+
+.validation-message {
+    display: block;
+    margin-top: 5px;
+    color: #dc2626;
+    font-size: 0.8rem;
+}
+
+.validation-summary {
+    margin-bottom: 20px;
+    color: #dc2626;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+.information-card {
+    align-self: start;
+    padding: 28px;
+    background: #f9fafb;
+}
+
+.information-icon {
+    font-size: 2rem;
+    margin-bottom: 15px;
+}
+
+.information-card h2 {
+    margin-bottom: 10px;
+}
+
+.information-card > p {
+    color: #6b7280;
+    line-height: 1.6;
+    font-size: 0.9rem;
+}
+
+.info-list {
+    margin-top: 25px;
+}
+
+    .info-list div {
+        padding: 13px 0;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .info-list strong,
+    .info-list span {
+        display: block;
+    }
+
+    .info-list strong {
+        font-size: 0.85rem;
+    }
+
+    .info-list span {
+        margin-top: 3px;
+        color: #6b7280;
+        font-size: 0.75rem;
+    }
+
+@media (max-width: 800px) {
+
+    .registration-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================================================
+   SMART-X TELEMETRY DASHBOARD
+   ========================================================= */
+
+.telemetry-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 45px 24px 70px;
+}
+
+
+/* Summary */
+
+.telemetry-summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 45px;
+}
+
+
+/* Telemetry grid */
+
+.telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+
+/* Telemetry card */
+
+.telemetry-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+
+.telemetry-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 22px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+
+.telemetry-device-label {
+    display: block;
+    margin-bottom: 4px;
+    color: #6b7280;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+
+.telemetry-card-header h3 {
+    margin: 0;
+    font-size: 1.15rem;
+}
+
+
+/* Status */
+
+.telemetry-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+}
+
+
+    .telemetry-status.normal {
+        background: #dcfce7;
+        color: #166534;
+    }
+
+
+    .telemetry-status.warning {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+
+    .telemetry-status.disconnected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+
+
+    .telemetry-status .status-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+
+/* Readings */
+
+.reading-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+
+.reading {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 10px;
+    padding: 20px 22px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+
+    .reading:nth-child(odd) {
+        border-right: 1px solid #f3f4f6;
+    }
+
+
+.reading-icon {
+    grid-row: span 2;
+    font-size: 1.25rem;
+}
+
+
+.reading-label {
+    color: #6b7280;
+    font-size: 0.75rem;
+}
+
+
+.reading strong {
+    margin-top: 3px;
+    font-size: 1.1rem;
+}
+
+
+/* Footer */
+
+.telemetry-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 22px;
+    background: #f9fafb;
+}
+
+
+    .telemetry-footer span {
+        color: #6b7280;
+        font-size: 0.75rem;
+    }
+
+
+    .telemetry-footer strong {
+        font-size: 0.75rem;
+    }
+
+
+/* Responsive */
+
+@media (max-width: 900px) {
+
+    .telemetry-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .telemetry-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+@media (max-width: 600px) {
+
+    .telemetry-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .reading-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reading:nth-child(odd) {
+        border-right: none;
+    }
+
+    .telemetry-card-header {
+        flex-direction: column;
+        gap: 12px;
+    }
+}
+
+/* =========================================================
+   SMART-X CONTEXTUAL QUESTIONING
+   ========================================================= */
+
+.context-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px 24px 70px;
+}
+
+.context-header {
+    margin-bottom: 30px;
+}
+
+    .context-header h1 {
+        margin: 8px 0;
+        font-size: 2.3rem;
+    }
+
+    .context-header p {
+        max-width: 700px;
+        color: #6b7280;
+    }
+
+
+/* Alert */
+
+.context-alert {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+    margin-bottom: 25px;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    background: #fffbeb;
+}
+
+.context-alert-icon {
+    font-size: 1.6rem;
+}
+
+.context-alert span,
+.context-alert strong,
+.context-alert p {
+    display: block;
+}
+
+.context-alert span {
+    color: #92400e;
+    font-size: 0.72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.context-alert strong {
+    margin-top: 3px;
+    font-size: 1.05rem;
+}
+
+.context-alert p {
+    margin: 3px 0 0;
+    color: #6b7280;
+    font-size: 0.8rem;
+}
+
+
+/* Layout */
+
+.context-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 25px;
+}
+
+.context-card,
+.context-info {
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+.context-card {
+    padding: 30px;
+}
+
+
+/* Questions */
+
+.question {
+    display: grid;
+    grid-template-columns: 50px 1fr;
+    gap: 15px;
+    padding-bottom: 30px;
+    margin-bottom: 30px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.question-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f3f4f6;
+    color: #374151;
+    font-size: 0.75rem;
+    font-weight: 800;
+}
+
+.question-content h2 {
+    margin: 0 0 7px;
+    font-size: 1.15rem;
+}
+
+.question-content p {
+    margin: 0 0 20px;
+    color: #6b7280;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+
+/* Options */
+
+.option-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.context-option {
+    cursor: pointer;
+}
+
+    .context-option input {
+        position: absolute;
+        opacity: 0;
+    }
+
+    .context-option span {
+        display: block;
+        padding: 11px 18px;
+        border: 1px solid #d1d5db;
+        border-radius: 9px;
+        background: #ffffff;
+        font-weight: 600;
+        font-size: 0.85rem;
+    }
+
+    .context-option input:checked + span {
+        border-color: #111827;
+        background: #111827;
+        color: #ffffff;
+    }
+
+
+/* Actions */
+
+.context-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+
+/* Information */
+
+.context-info {
+    align-self: start;
+    padding: 28px;
+    background: #f9fafb;
+}
+
+    .context-info h2 {
+        margin-bottom: 10px;
+        font-size: 1.15rem;
+    }
+
+    .context-info p {
+        color: #6b7280;
+        font-size: 0.88rem;
+        line-height: 1.6;
+    }
+
+
+/* =========================================================
+   SMART-X RECOMMENDATION RESULT
+   ========================================================= */
+
+.recommendation-page {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 70px 24px;
+}
+
+.recommendation-card {
+    padding: 45px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #ffffff;
+    text-align: center;
+}
+
+.recommendation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    margin: 0 auto 20px;
+    border-radius: 50%;
+    background: #dcfce7;
+    color: #166534;
+    font-size: 1.5rem;
+    font-weight: 800;
+}
+
+.recommendation-card h1 {
+    margin: 8px 0;
+    font-size: 2rem;
+}
+
+.recommendation-intro {
+    max-width: 600px;
+    margin: 0 auto 30px;
+    color: #6b7280;
+}
+
+.recommendation-condition {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 18px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    background: #f9fafb;
+    text-align: left;
+}
+
+    .recommendation-condition span {
+        color: #6b7280;
+        font-size: 0.78rem;
+    }
+
+    .recommendation-condition strong {
+        font-size: 0.85rem;
+    }
+
+.recommendation-result {
+    padding: 25px;
+    border: 1px solid #d1fae5;
+    border-radius: 12px;
+    background: #f0fdf4;
+    text-align: left;
+}
+
+.recommendation-label {
+    display: block;
+    margin-bottom: 8px;
+    color: #166534;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.recommendation-result p {
+    margin: 0;
+    color: #14532d;
+    font-size: 1rem;
+    line-height: 1.6;
+    font-weight: 600;
+}
+
+.recommendation-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+
+@media (max-width: 800px) {
+
+    .context-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-card {
+        padding: 30px 20px;
+    }
+}
+
+@media (max-width: 550px) {
+
+    .question {
+        grid-template-columns: 1fr;
+    }
+
+    .recommendation-condition {
+        grid-template-columns: 1fr;
+    }
+
+    .context-actions,
+    .recommendation-actions {
+        flex-direction: column;
+    }
+}
