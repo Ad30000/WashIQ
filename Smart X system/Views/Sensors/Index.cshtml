@@ -151,15 +151,23 @@
 
                 <div class="sensor-card-footer">
 
-                    <a href="#"
-                       class="secondary-button">
-                        View Telemetry
-                    </a>
+                    <div class="sensor-card-footer">
 
-                    <a href="#"
-                       class="text-button">
-                        Details →
-                    </a>
+                        <a asp-controller="Telemetry"
+                           asp-action="Index"
+                           asp-route-deviceId="@sensor.DeviceId"
+                           class="secondary-button">
+                            View Telemetry
+                        </a>
+
+                        <a asp-controller="Sensors"
+                           asp-action="Details"
+                           asp-route-deviceId="@sensor.DeviceId"
+                           class="text-button">
+                            Details →
+                        </a>
+
+                    </div>
 
                 </div>
 

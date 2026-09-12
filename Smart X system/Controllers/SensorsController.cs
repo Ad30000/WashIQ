@@ -47,6 +47,26 @@ namespace Smart_X_system.Controllers
         }
 
         [HttpGet]
+        public IActionResult Details(string deviceId)
+        {
+            if (string.IsNullOrWhiteSpace(deviceId))
+            {
+                return RedirectToAction(nameof(Index));
+            }
+
+            var sensor = Sensors.FirstOrDefault(
+                s => s.DeviceId.Equals(deviceId, StringComparison.OrdinalIgnoreCase)
+            );
+
+            if (sensor == null)
+            {
+                return NotFound();
+            }
+
+            return View(sensor);
+        }
+
+        [HttpGet]
         public IActionResult Register()
         {
             return View();

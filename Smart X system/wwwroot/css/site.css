@@ -1,225 +1,533 @@
 /* =========================================================
-   SMART-X GATEWAY
+   WASHIQ DASHBOARD
    ========================================================= */
 
-.smartx-gateway {
+.washiq-dashboard {
     max-width: 1200px;
     margin: 0 auto;
     padding: 50px 24px 70px;
 }
 
 
-/* Hero */
+/* =========================================================
+   DASHBOARD HERO
+   ========================================================= */
 
-.hero-section {
+.dashboard-hero {
     text-align: center;
-    padding: 40px 20px 30px;
+    padding: 45px 20px 35px;
 }
 
-.system-badge {
+.dashboard-eyebrow {
     display: inline-block;
-    font-size: 0.75rem;
-    font-weight: 700;
-    letter-spacing: 2px;
+    margin-bottom: 18px;
     padding: 8px 14px;
     border: 1px solid #d1d5db;
     border-radius: 999px;
-    margin-bottom: 20px;
-}
-
-.hero-section h1 {
-    font-size: clamp(3rem, 7vw, 5.5rem);
+    font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: -3px;
-    margin: 0;
+    letter-spacing: 2px;
+    color: #374151;
 }
 
-.hero-subtitle {
+.dashboard-hero h1 {
+    margin: 0;
+    font-size: clamp(3.2rem, 8vw, 6rem);
+    font-weight: 800;
+    letter-spacing: -4px;
+    line-height: 1;
+}
+
+.dashboard-subtitle {
+    margin: 15px 0 0;
     font-size: 1.35rem;
     font-weight: 600;
-    margin: 10px 0;
+    color: #111827;
 }
 
-.hero-description {
-    max-width: 700px;
+.dashboard-description {
+    max-width: 720px;
     margin: 18px auto 0;
     color: #6b7280;
     line-height: 1.7;
+    font-size: 0.95rem;
 }
 
 
-/* Gateway status */
+/* =========================================================
+   SYSTEM FLOW
+   ========================================================= */
 
-.system-status {
+.dashboard-flow {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.dashboard-flow-step {
+    padding: 9px 14px;
+    border: 1px solid #e5e7eb;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #374151;
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.dashboard-flow-arrow {
+    color: #9ca3af;
+    font-weight: 700;
+}
+
+
+/* =========================================================
+   GATEWAY STATUS
+   ========================================================= */
+
+.gateway-status {
     display: flex;
     align-items: center;
-    gap: 12px;
-    max-width: 400px;
-    margin: 20px auto 50px;
-    padding: 14px 18px;
+    gap: 13px;
+    max-width: 430px;
+    margin: 25px auto 55px;
+    padding: 15px 19px;
     border: 1px solid #e5e7eb;
     border-radius: 12px;
     background: #ffffff;
 }
 
-.status-indicator {
+.gateway-status-indicator {
     width: 11px;
     height: 11px;
+    flex-shrink: 0;
     border-radius: 50%;
     background: #22c55e;
 }
 
-.system-status strong,
-.system-status span {
+.gateway-status strong,
+.gateway-status span {
     display: block;
 }
 
-.system-status span {
-    font-size: 0.85rem;
+.gateway-status strong {
+    font-size: 0.9rem;
+}
+
+.gateway-status span {
+    margin-top: 3px;
     color: #6b7280;
-    margin-top: 2px;
+    font-size: 0.78rem;
 }
 
 
-/* Section heading */
+/* =========================================================
+   DASHBOARD SECTIONS
+   ========================================================= */
 
-.section-heading {
+.dashboard-section {
+    margin-bottom: 60px;
+}
+
+.dashboard-section-header {
     margin-bottom: 25px;
 }
 
-    .section-heading h2 {
-        font-size: 1.8rem;
-        margin-bottom: 6px;
-    }
+.dashboard-eyebrow-small {
+    display: block;
+    margin-bottom: 7px;
+    color: #6b7280;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
 
-    .section-heading p {
-        color: #6b7280;
-    }
+.dashboard-section-header h2 {
+    margin: 0 0 7px;
+    font-size: 1.8rem;
+    letter-spacing: -0.5px;
+}
+
+.dashboard-section-header p {
+    margin: 0;
+    color: #6b7280;
+    line-height: 1.6;
+}
 
 
-/* Pillars */
+/* =========================================================
+   ABOUT WASHIQ
+   ========================================================= */
 
-.pillar-grid {
+.about-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
 
-.pillar-card {
-    display: flex;
-    flex-direction: column;
+.about-card {
     padding: 28px;
-    min-height: 330px;
     border: 1px solid #e5e7eb;
-    border-radius: 18px;
+    border-radius: 16px;
     background: #ffffff;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-    .pillar-card.active:hover {
+    .about-card:hover {
         transform: translateY(-4px);
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.07);
     }
 
-    .pillar-card.disabled {
+.about-card-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 46px;
+    height: 46px;
+    margin-bottom: 20px;
+    border-radius: 11px;
+    background: #f3f4f6;
+    font-size: 1.35rem;
+}
+
+.about-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.1rem;
+}
+
+.about-card p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.88rem;
+    line-height: 1.6;
+}
+
+
+/* =========================================================
+   SYSTEM SNAPSHOT
+   ========================================================= */
+
+.snapshot-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.snapshot-card {
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.snapshot-label {
+    display: block;
+    margin-bottom: 9px;
+    color: #6b7280;
+    font-size: 0.78rem;
+}
+
+.snapshot-value {
+    display: block;
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.snapshot-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 5px;
+    color: #166534;
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.snapshot-status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #22c55e;
+}
+
+
+/* =========================================================
+   HOW WASHIQ WORKS
+   ========================================================= */
+
+.process-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+}
+
+.process-card {
+    position: relative;
+    padding: 24px 20px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #ffffff;
+}
+
+.process-number {
+    display: block;
+    margin-bottom: 20px;
+    color: #9ca3af;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.process-card h3 {
+    margin: 0 0 8px;
+    font-size: 1rem;
+}
+
+.process-card p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 0.8rem;
+    line-height: 1.5;
+}
+
+
+/* =========================================================
+   CONTEXT-AWARE SMART RECOMMENDATIONS
+   ========================================================= */
+
+.context-feature {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 25px;
+    padding: 32px;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #ffffff;
+}
+
+.context-feature-content h3 {
+    margin: 0 0 12px;
+    font-size: 1.4rem;
+}
+
+.context-feature-content p {
+    margin: 0 0 18px;
+    color: #6b7280;
+    line-height: 1.65;
+    font-size: 0.9rem;
+}
+
+.context-feature-list {
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+    .context-feature-list li {
+        position: relative;
+        margin-bottom: 10px;
+        padding-left: 20px;
+        color: #374151;
+        font-size: 0.85rem;
+        line-height: 1.5;
+    }
+
+        .context-feature-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            font-weight: 800;
+        }
+
+.context-feature-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 15px;
+    padding: 12px 17px;
+    border-radius: 9px;
+    background: #111827;
+    color: #ffffff;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+    .context-feature-button:hover {
+        color: #ffffff;
+        opacity: 0.9;
+    }
+
+
+/* Example */
+
+.context-example {
+    padding: 25px;
+    border-radius: 13px;
+    background: #f9fafb;
+}
+
+.context-example-label {
+    display: block;
+    margin-bottom: 18px;
+    color: #6b7280;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+}
+
+.context-example-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.context-example-step {
+    padding: 13px 15px;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+    background: #ffffff;
+}
+
+    .context-example-step strong {
+        display: block;
+        margin-bottom: 3px;
+        font-size: 0.82rem;
+    }
+
+    .context-example-step span {
+        color: #6b7280;
+        font-size: 0.76rem;
+    }
+
+.context-example-arrow {
+    margin-left: 15px;
+    color: #9ca3af;
+    font-size: 0.8rem;
+}
+
+
+/* =========================================================
+   SYSTEM MODULES
+   ========================================================= */
+
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.module-card {
+    display: flex;
+    flex-direction: column;
+    min-height: 270px;
+    padding: 27px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+    .module-card.disabled {
         opacity: 0.6;
         background: #f9fafb;
     }
 
-.pillar-icon {
-    font-size: 2rem;
-    margin-bottom: 20px;
-}
-
-.pillar-content {
+.module-icon {
     display: flex;
-    flex-direction: column;
-    height: 100%;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 18px;
+    border-radius: 10px;
+    background: #f3f4f6;
+    font-size: 1.3rem;
 }
 
-.pillar-status {
+.module-status {
     width: fit-content;
-    font-size: 0.7rem;
-    font-weight: 800;
-    letter-spacing: 1px;
+    margin-bottom: 11px;
     padding: 5px 9px;
     border-radius: 6px;
-    margin-bottom: 12px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 1px;
 }
 
-.active-status {
-    background: #dcfce7;
-    color: #166534;
-}
+    .module-status.available {
+        background: #dcfce7;
+        color: #166534;
+    }
 
-.locked-status {
-    background: #e5e7eb;
-    color: #4b5563;
-}
+    .module-status.coming-soon {
+        background: #e5e7eb;
+        color: #4b5563;
+    }
 
-.pillar-content h3 {
-    font-size: 1.25rem;
+.module-card h3 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
     line-height: 1.35;
-    margin-bottom: 12px;
 }
 
-.pillar-content p {
-    color: #6b7280;
-    line-height: 1.6;
+.module-card p {
     flex-grow: 1;
+    margin: 0 0 20px;
+    color: #6b7280;
+    font-size: 0.84rem;
+    line-height: 1.6;
 }
 
-.pillar-button {
+.module-button {
     display: inline-flex;
     justify-content: space-between;
     align-items: center;
     width: 100%;
-    padding: 12px 16px;
-    border: none;
-    border-radius: 9px;
-    text-decoration: none;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.active .pillar-button {
+    padding: 11px 14px;
+    border-radius: 8px;
     background: #111827;
     color: #ffffff;
+    text-decoration: none;
+    font-size: 0.8rem;
+    font-weight: 700;
 }
 
-.disabled-button {
-    background: #e5e7eb;
-    color: #6b7280;
-    cursor: not-allowed;
-}
-
-
-/* Responsive */
-
-@media (max-width: 900px) {
-
-    .pillar-grid {
-        grid-template-columns: 1fr;
+    .module-button:hover {
+        color: #ffffff;
+        opacity: 0.9;
     }
 
-    .pillar-card {
-        min-height: auto;
-    }
-}
-
-@media (max-width: 600px) {
-
-    .smartx-gateway {
-        padding: 30px 16px 50px;
+    .module-button.disabled {
+        background: #e5e7eb;
+        color: #6b7280;
+        cursor: not-allowed;
     }
 
-    .hero-section h1 {
-        letter-spacing: -2px;
-    }
-}
 
 /* =========================================================
-   SMART-X SENSOR DASHBOARD
+   DASHBOARD FOOTER
+   ========================================================= */
+
+.dashboard-footer {
+    padding-top: 25px;
+    border-top: 1px solid #e5e7eb;
+    text-align: center;
+}
+
+    .dashboard-footer p {
+        margin: 0;
+        color: #9ca3af;
+        font-size: 0.75rem;
+    }
+
+
+/* =========================================================
+   WASHIQ SENSOR DASHBOARD
    ========================================================= */
 
 .sensor-page {
@@ -240,10 +548,10 @@
 }
 
 .page-eyebrow {
+    color: #6b7280;
     font-size: 0.72rem;
     font-weight: 800;
     letter-spacing: 2px;
-    color: #6b7280;
 }
 
 .page-header h1 {
@@ -267,14 +575,14 @@
     padding: 12px 18px;
     border-radius: 9px;
     background: #111827;
-    color: white;
+    color: #ffffff;
     text-decoration: none;
     font-weight: 700;
     white-space: nowrap;
 }
 
     .primary-button:hover {
-        color: white;
+        color: #ffffff;
         opacity: 0.9;
     }
 
@@ -288,12 +596,21 @@
     font-size: 0.85rem;
 }
 
+    .secondary-button:hover {
+        color: #111827;
+        background: #f9fafb;
+    }
+
 .text-button {
     color: #374151;
     text-decoration: none;
     font-weight: 700;
     font-size: 0.85rem;
 }
+
+    .text-button:hover {
+        color: #111827;
+    }
 
 
 /* Success alert */
@@ -490,38 +807,305 @@
     background: #f9fafb;
 }
 
+/* =========================================================
+   WASHIQ SENSOR DETAILS
+   ========================================================= */
 
-/* Responsive */
+.sensor-details-page {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 45px 24px 70px;
+}
 
-@media (max-width: 950px) {
 
-    .sensor-grid {
-        grid-template-columns: repeat(2, 1fr);
+    /* =========================================================
+   DETAILS PAGE HEADER
+   ========================================================= */
+
+    .sensor-details-page .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 30px;
+        margin-bottom: 30px;
     }
 
-    .page-header {
-        align-items: flex-start;
+        .sensor-details-page .page-header h1 {
+            margin: 8px 0;
+            font-size: 2.4rem;
+            letter-spacing: -1px;
+        }
+
+        .sensor-details-page .page-header p {
+            margin: 0;
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+
+/* =========================================================
+   MAIN SENSOR DETAIL CARD
+   ========================================================= */
+
+.sensor-detail-card {
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.04);
+}
+
+
+/* =========================================================
+   SENSOR DETAIL HEADER
+   ========================================================= */
+
+.sensor-detail-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 30px;
+    border-bottom: 1px solid #f3f4f6;
+    background: #fafafa;
+}
+
+.sensor-detail-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    border: 1px solid #e5e7eb;
+    border-radius: 13px;
+    background: #ffffff;
+    font-size: 1.5rem;
+}
+
+.sensor-detail-header h2 {
+    margin: 4px 0 0;
+    font-size: 1.35rem;
+    letter-spacing: -0.3px;
+}
+
+
+/* =========================================================
+   DETAIL LABELS
+   ========================================================= */
+
+.detail-label {
+    display: block;
+    margin-bottom: 6px;
+    color: #6b7280;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 1.3px;
+    text-transform: uppercase;
+}
+
+
+/* =========================================================
+   SENSOR DETAIL INFORMATION GRID
+   ========================================================= */
+
+.sensor-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.detail-item {
+    padding: 24px 30px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+    .detail-item:nth-child(odd) {
+        border-right: 1px solid #f3f4f6;
+    }
+
+    .detail-item strong {
+        display: block;
+        color: #111827;
+        font-size: 0.95rem;
+        line-height: 1.5;
+        word-break: break-word;
+    }
+
+
+/* =========================================================
+   CONNECTION STATUS TEXT
+   ========================================================= */
+
+.connected-text {
+    color: #166534 !important;
+}
+
+.disconnected-text {
+    color: #991b1b !important;
+}
+
+
+/* =========================================================
+   DETAIL ACTIONS
+   ========================================================= */
+
+.sensor-detail-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 30px;
+    border-top: 1px solid #f3f4f6;
+    background: #f9fafb;
+}
+
+
+/* =========================================================
+   DEVICE INFORMATION SECTION
+   ========================================================= */
+
+.sensor-information {
+    margin-top: 30px;
+    padding: 28px 30px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    background: #ffffff;
+}
+
+    .sensor-information h2 {
+        margin: 8px 0 10px;
+        font-size: 1.25rem;
+    }
+
+    .sensor-information p {
+        max-width: 850px;
+        margin: 0;
+        color: #6b7280;
+        font-size: 0.9rem;
+        line-height: 1.7;
+    }
+
+
+/* =========================================================
+   DETAILS PAGE HOVER / INTERACTION
+   ========================================================= */
+
+.sensor-detail-card .primary-button,
+.sensor-detail-card .secondary-button {
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+    .sensor-detail-card .primary-button:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 5px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .sensor-detail-card .secondary-button:hover {
+        transform: translateY(-1px);
+    }
+
+
+/* =========================================================
+   RESPONSIVE — SENSOR DETAILS
+   ========================================================= */
+
+@media (max-width: 800px) {
+
+    .sensor-details-page {
+        padding: 35px 20px 55px;
+    }
+
+        .sensor-details-page .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+            .sensor-details-page .page-header h1 {
+                font-size: 2rem;
+            }
+
+    .sensor-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-item:nth-child(odd) {
+        border-right: none;
+    }
+
+    .sensor-detail-actions {
+        justify-content: stretch;
         flex-direction: column;
     }
+
+        .sensor-detail-actions .primary-button,
+        .sensor-detail-actions .secondary-button {
+            width: 100%;
+            justify-content: center;
+            box-sizing: border-box;
+            text-align: center;
+        }
 }
+
+
+/* =========================================================
+   MOBILE — SENSOR DETAILS
+   ========================================================= */
 
 @media (max-width: 650px) {
 
-    .sensor-summary {
-        grid-template-columns: 1fr;
+    .sensor-details-page {
+        padding: 30px 16px 50px;
     }
 
-    .sensor-grid {
-        grid-template-columns: 1fr;
+        .sensor-details-page .page-header h1 {
+            font-size: 1.8rem;
+        }
+
+    .sensor-detail-header {
+        padding: 22px;
     }
 
-    .sensor-card-header {
-        flex-direction: column;
+    .sensor-detail-grid .detail-item {
+        padding: 20px 22px;
+    }
+
+    .sensor-detail-actions {
+        padding: 18px 22px;
+    }
+
+    .sensor-information {
+        padding: 24px 22px;
+    }
+}
+
+
+/* =========================================================
+   EXTRA SMALL DEVICES
+   ========================================================= */
+
+@media (max-width: 450px) {
+
+    .sensor-detail-header {
+        align-items: flex-start;
+    }
+
+    .sensor-detail-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 1.3rem;
+    }
+
+    .sensor-detail-header h2 {
+        font-size: 1.15rem;
+    }
+
+    .detail-item strong {
+        font-size: 0.88rem;
     }
 }
 
 /* =========================================================
-   SMART-X SENSOR REGISTRATION
+   WASHIQ SENSOR REGISTRATION
    ========================================================= */
 
 .registration-page {
@@ -620,8 +1204,8 @@
 }
 
 .information-icon {
-    font-size: 2rem;
     margin-bottom: 15px;
+    font-size: 2rem;
 }
 
 .information-card h2 {
@@ -658,15 +1242,9 @@
         font-size: 0.75rem;
     }
 
-@media (max-width: 800px) {
-
-    .registration-layout {
-        grid-template-columns: 1fr;
-    }
-}
 
 /* =========================================================
-   SMART-X TELEMETRY DASHBOARD
+   WASHIQ TELEMETRY DASHBOARD
    ========================================================= */
 
 .telemetry-page {
@@ -704,7 +1282,6 @@
     overflow: hidden;
 }
 
-
 .telemetry-card-header {
     display: flex;
     justify-content: space-between;
@@ -712,7 +1289,6 @@
     padding: 22px;
     border-bottom: 1px solid #f3f4f6;
 }
-
 
 .telemetry-device-label {
     display: block;
@@ -722,7 +1298,6 @@
     font-weight: 800;
     letter-spacing: 1.5px;
 }
-
 
 .telemetry-card-header h3 {
     margin: 0;
@@ -742,24 +1317,20 @@
     font-weight: 700;
 }
 
-
     .telemetry-status.normal {
         background: #dcfce7;
         color: #166534;
     }
-
 
     .telemetry-status.warning {
         background: #fef3c7;
         color: #92400e;
     }
 
-
     .telemetry-status.disconnected {
         background: #fee2e2;
         color: #991b1b;
     }
-
 
     .telemetry-status .status-dot {
         width: 6px;
@@ -776,7 +1347,6 @@
     grid-template-columns: repeat(2, 1fr);
 }
 
-
 .reading {
     display: grid;
     grid-template-columns: auto 1fr;
@@ -785,23 +1355,19 @@
     border-bottom: 1px solid #f3f4f6;
 }
 
-
     .reading:nth-child(odd) {
         border-right: 1px solid #f3f4f6;
     }
-
 
 .reading-icon {
     grid-row: span 2;
     font-size: 1.25rem;
 }
 
-
 .reading-label {
     color: #6b7280;
     font-size: 0.75rem;
 }
-
 
 .reading strong {
     margin-top: 3px;
@@ -820,54 +1386,18 @@
     background: #f9fafb;
 }
 
-
     .telemetry-footer span {
         color: #6b7280;
         font-size: 0.75rem;
     }
-
 
     .telemetry-footer strong {
         font-size: 0.75rem;
     }
 
 
-/* Responsive */
-
-@media (max-width: 900px) {
-
-    .telemetry-summary {
-        grid-template-columns: repeat(2, 1fr);
-    }
-
-    .telemetry-grid {
-        grid-template-columns: 1fr;
-    }
-}
-
-
-@media (max-width: 600px) {
-
-    .telemetry-summary {
-        grid-template-columns: 1fr;
-    }
-
-    .reading-grid {
-        grid-template-columns: 1fr;
-    }
-
-    .reading:nth-child(odd) {
-        border-right: none;
-    }
-
-    .telemetry-card-header {
-        flex-direction: column;
-        gap: 12px;
-    }
-}
-
 /* =========================================================
-   SMART-X CONTEXTUAL QUESTIONING
+   WASHIQ CONTEXTUAL QUESTIONING
    ========================================================= */
 
 .context-page {
@@ -1018,6 +1548,15 @@
         font-size: 0.85rem;
     }
 
+    .context-option:hover span {
+        border-color: #9ca3af;
+    }
+
+    .context-option input:focus-visible + span {
+        outline: 2px solid #111827;
+        outline-offset: 2px;
+    }
+
     .context-option input:checked + span {
         border-color: #111827;
         background: #111827;
@@ -1055,7 +1594,7 @@
 
 
 /* =========================================================
-   SMART-X RECOMMENDATION RESULT
+   WASHIQ RECOMMENDATION RESULT
    ========================================================= */
 
 .recommendation-page {
@@ -1151,7 +1690,68 @@
 }
 
 
+/* =========================================================
+   RESPONSIVE — DASHBOARD
+   ========================================================= */
+
+@media (max-width: 1000px) {
+
+    .about-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .snapshot-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .process-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .context-feature {
+        grid-template-columns: 1fr;
+    }
+
+    .module-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — SENSORS / TELEMETRY
+   ========================================================= */
+
+@media (max-width: 950px) {
+
+    .sensor-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .page-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .telemetry-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .telemetry-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* =========================================================
+   RESPONSIVE — REGISTRATION / CONTEXT
+   ========================================================= */
+
 @media (max-width: 800px) {
+
+    .registration-layout {
+        grid-template-columns: 1fr;
+    }
 
     .context-layout {
         grid-template-columns: 1fr;
@@ -1160,9 +1760,79 @@
     .recommendation-card {
         padding: 30px 20px;
     }
+
+    .process-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
 }
 
-@media (max-width: 550px) {
+
+/* =========================================================
+   RESPONSIVE — MOBILE
+   ========================================================= */
+
+@media (max-width: 650px) {
+
+    .washiq-dashboard {
+        padding: 30px 16px 50px;
+    }
+
+    .dashboard-hero {
+        padding: 30px 10px;
+    }
+
+        .dashboard-hero h1 {
+            letter-spacing: -2px;
+        }
+
+    .dashboard-subtitle {
+        font-size: 1.1rem;
+    }
+
+    .dashboard-flow {
+        flex-direction: column;
+    }
+
+    .dashboard-flow-arrow {
+        transform: rotate(90deg);
+    }
+
+    .snapshot-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .process-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sensor-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .sensor-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .sensor-card-header {
+        flex-direction: column;
+    }
+
+    .telemetry-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .reading-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .reading:nth-child(odd) {
+        border-right: none;
+    }
+
+    .telemetry-card-header {
+        flex-direction: column;
+        gap: 12px;
+    }
 
     .question {
         grid-template-columns: 1fr;
@@ -1173,7 +1843,49 @@
     }
 
     .context-actions,
-    .recommendation-actions {
+    .recommendation-actions,
+    .form-actions {
         flex-direction: column;
+    }
+
+        .context-actions .primary-button,
+        .context-actions .secondary-button,
+        .recommendation-actions .primary-button,
+        .recommendation-actions .secondary-button,
+        .form-actions .primary-button,
+        .form-actions .secondary-button {
+            width: 100%;
+            text-align: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+}
+
+
+/* =========================================================
+   EXTRA SMALL DEVICES
+   ========================================================= */
+
+@media (max-width: 450px) {
+
+    .dashboard-hero h1 {
+        font-size: 3rem;
+    }
+
+    .dashboard-description {
+        font-size: 0.88rem;
+    }
+
+    .context-card,
+    .registration-card {
+        padding: 22px;
+    }
+
+    .recommendation-page {
+        padding: 45px 16px;
+    }
+
+    .recommendation-card {
+        padding: 25px 18px;
     }
 }

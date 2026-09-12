@@ -1,5 +1,5 @@
 ﻿@{
-    ViewData["Title"] = "Smart-X Recommendation";
+    ViewData["Title"] = "WashIQ Recommendation";
 }
 
 <div class="recommendation-page">
@@ -11,16 +11,15 @@
         </div>
 
         <span class="page-eyebrow">
-            SMART-X / RECOMMENDATION
+            WASHiQ / RECOMMENDATION
         </span>
 
         <h1>Contextual Recommendation</h1>
 
         <p class="recommendation-intro">
-            Smart-X combined the sensor condition with the context
+            WashIQ combined the sensor condition with the context
             you provided.
         </p>
-
 
         <div class="recommendation-condition">
 
@@ -31,7 +30,6 @@
             <strong>@ViewBag.AlertType</strong>
 
         </div>
-
 
         <div class="recommendation-result">
 
@@ -45,7 +43,6 @@
 
         </div>
 
-
         <div class="recommendation-actions">
 
             <a asp-controller="Telemetry"
@@ -54,7 +51,7 @@
                 Back to Telemetry
             </a>
 
-            <a asp-controller="Dashboard"
+            <a asp-controller="Home"
                asp-action="Index"
                class="primary-button">
                 Dashboard

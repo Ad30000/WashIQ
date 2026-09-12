@@ -1,0 +1,141 @@
+﻿@model Smart_X_system.Models.Sensor
+
+@{
+    ViewData["Title"] = "Sensor Details";
+}
+
+<div class="sensor-details-page">
+
+    <div class="page-header">
+
+        <div>
+            <span class="page-eyebrow">WASHIQ / SENSOR DETAILS</span>
+
+            <h1>@Model.DeviceId</h1>
+
+            <p>
+                View detailed information about this registered WashIQ device.
+            </p>
+        </div>
+
+        @if (Model.IsConnected)
+        {
+            <span class="connection-status connected">
+                <span class="status-dot"></span>
+                Connected
+            </span>
+        }
+        else
+        {
+            <span class="connection-status disconnected">
+                <span class="status-dot"></span>
+                Disconnected
+            </span>
+        }
+
+    </div>
+
+
+    <div class="sensor-detail-card">
+
+        <div class="sensor-detail-header">
+
+            <div class="sensor-detail-icon">
+                📡
+            </div>
+
+            <div>
+                <span class="detail-label">Device ID</span>
+                <h2>@Model.DeviceId</h2>
+            </div>
+
+        </div>
+
+
+        <div class="sensor-detail-grid">
+
+            <div class="detail-item">
+                <span class="detail-label">Sensor Type</span>
+                <strong>@Model.SensorType</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Category</span>
+                <strong>@Model.Category</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">MAC Address</span>
+                <strong>@Model.MacAddress</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Deployment Location</span>
+                <strong>@Model.DeploymentLocation</strong>
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Connection Status</span>
+
+                @if (Model.IsConnected)
+                {
+                    <strong class="status-text connected-text">
+                        Connected
+                    </strong>
+                }
+                else
+                {
+                    <strong class="status-text disconnected-text">
+                        Disconnected
+                    </strong>
+                }
+            </div>
+
+            <div class="detail-item">
+                <span class="detail-label">Last Seen</span>
+                <strong>
+                    @Model.LastSeen.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")
+                </strong>
+            </div>
+
+        </div>
+
+
+        <div class="sensor-detail-actions">
+
+            <a asp-controller="Telemetry"
+               asp-action="Index"
+               asp-route-deviceId="@Model.DeviceId"
+               class="primary-button">
+                View Telemetry
+            </a>
+
+            <a asp-controller="Sensors"
+               asp-action="Index"
+               class="secondary-button">
+                Back to Sensors
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <div class="sensor-information">
+
+        <div>
+            <span class="page-eyebrow">WASHIQ / DEVICE INFORMATION</span>
+
+            <h2>About this device</h2>
+
+            <p>
+                This device is registered within the WashIQ IoT gateway and
+                provides sensor data for monitoring the connected environment.
+                Its telemetry can be used to identify operating conditions,
+                detect abnormal readings, and support contextual recommendations.
+            </p>
+        </div>
+
+    </div>
+
+</div>

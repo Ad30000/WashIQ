@@ -1,150 +1,496 @@
 ﻿@{
-    ViewData["Title"] = "Smart-X Gateway";
+    ViewData["Title"] = "WashIQ Dashboard";
 }
 
-<div class="smartx-gateway">
+<div class="washiq-dashboard">
 
-    <section class="hero-section">
-        <div class="hero-content">
-            <span class="system-badge">WashIQ IoT ECOSYSTEM</span>
+    <!-- HERO -->
+    <section class="dashboard-hero">
 
-            <h1>WashIQ</h1>
-
-            <p class="hero-subtitle">
-                IoT Monitoring &amp; Management Gateway
-            </p>
-
-            <p class="hero-description">
-                Monitor sensor telemetry, manage connected devices,
-                and receive context-aware recommendations for
-                abnormal system conditions.
-            </p>
+        <div class="hero-badge">
+            WASHIQ IoT ECOSYSTEM
         </div>
+
+        <h1>WashIQ</h1>
+
+        <p class="hero-title">
+            Intelligent IoT Monitoring &amp; Management Gateway
+        </p>
+
+        <p class="hero-description">
+            WashIQ monitors a connected washing machine through IoT sensors,
+            detects abnormal operating conditions, and uses contextual
+            information to provide relevant recommendations.
+        </p>
+
+        <div class="hero-flow">
+            <span>Monitor</span>
+            <span class="flow-arrow">→</span>
+            <span>Detect</span>
+            <span class="flow-arrow">→</span>
+            <span>Understand</span>
+            <span class="flow-arrow">→</span>
+            <span>Recommend</span>
+        </div>
+
     </section>
 
 
-    <section class="system-status">
+    <!-- GATEWAY STATUS -->
+    <section class="gateway-status">
+
         <div class="status-indicator"></div>
 
         <div>
             <strong>Gateway Status</strong>
-            <span>Ready</span>
+            <span>Online and ready to monitor the WashIQ environment</span>
         </div>
+
     </section>
 
 
-    <section class="pillars-section">
+    <!-- WHAT IS WASHIQ -->
+    <section class="dashboard-section">
 
         <div class="section-heading">
-            <h2>System Modules</h2>
+            <span class="section-eyebrow">ABOUT THE SYSTEM</span>
+
+            <h2>What is WashIQ?</h2>
 
             <p>
-                Select an available WashIQ module to continue.
+                An IoT gateway designed to monitor the condition of a
+                connected washing machine and support users when abnormal
+                conditions are detected.
+            </p>
+        </div>
+
+        <div class="about-grid">
+
+            <article class="about-card">
+
+                <div class="about-icon">
+                    📡
+                </div>
+
+                <h3>Sensor Monitoring</h3>
+
+                <p>
+                    WashIQ receives sensor information such as temperature,
+                    water level, vibration and device connection status.
+                </p>
+
+            </article>
+
+
+            <article class="about-card">
+
+                <div class="about-icon">
+                    🔍
+                </div>
+
+                <h3>Anomaly Detection</h3>
+
+                <p>
+                    Sensor telemetry is monitored to identify unusual
+                    conditions that may require further investigation.
+                </p>
+
+            </article>
+
+
+            <article class="about-card">
+
+                <div class="about-icon">
+                    💡
+                </div>
+
+                <h3>Contextual Recommendations</h3>
+
+                <p>
+                    When sensor data alone is insufficient, WashIQ asks the
+                    user for additional context before providing a
+                    recommendation.
+                </p>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- SYSTEM SNAPSHOT -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <span class="section-eyebrow">SYSTEM SNAPSHOT</span>
+
+            <h2>Current Gateway Overview</h2>
+
+            <p>
+                A quick overview of the WashIQ monitoring environment.
             </p>
         </div>
 
 
-        <div class="pillar-grid">
+        <div class="snapshot-grid">
 
-            <!-- Part 1 -->
-            <article class="pillar-card active">
+            <div class="snapshot-card">
 
-                <div class="pillar-icon">
-                    📡
-                </div>
+                <span class="snapshot-label">
+                    Registered Sensors
+                </span>
 
-                <div class="pillar-content">
+                <strong>3</strong>
 
-                    <span class="pillar-status active-status">
-                        AVAILABLE
-                    </span>
+                <span class="snapshot-description">
+                    Sensors configured in WashIQ
+                </span>
 
-                    <h3>
-                        Sensor Data Ingestion &amp; Telemetry
-                    </h3>
+            </div>
 
-                    <p>
-                        Register IoT sensors, submit telemetry data,
-                        monitor sensor conditions and identify
-                        abnormal readings.
-                    </p>
 
-                    <a asp-controller="Sensors"
-                       asp-action="Index"
-                       class="pillar-button">
-                        Open Module
-                        <span>→</span>
-                    </a>
+            <div class="snapshot-card">
 
-                </div>
+                <span class="snapshot-label">
+                    Connected Sensors
+                </span>
+
+                <strong>3</strong>
+
+                <span class="snapshot-description">
+                    Devices currently reporting
+                </span>
+
+            </div>
+
+
+            <div class="snapshot-card">
+
+                <span class="snapshot-label">
+                    Active Alerts
+                </span>
+
+                <strong>0</strong>
+
+                <span class="snapshot-description">
+                    Conditions requiring attention
+                </span>
+
+            </div>
+
+
+            <div class="snapshot-card">
+
+                <span class="snapshot-label">
+                    Gateway
+                </span>
+
+                <strong>Online</strong>
+
+                <span class="snapshot-description">
+                    WashIQ gateway operational
+                </span>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- HOW WASHIQ WORKS -->
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <span class="section-eyebrow">SYSTEM PROCESS</span>
+
+            <h2>How WashIQ Works</h2>
+
+            <p>
+                WashIQ combines sensor telemetry with user-provided context
+                to support more appropriate recommendations.
+            </p>
+        </div>
+
+
+        <div class="process-grid">
+
+            <article class="process-card">
+
+                <span class="process-number">01</span>
+
+                <h3>Collect</h3>
+
+                <p>
+                    IoT sensors provide readings from the washing machine
+                    environment.
+                </p>
 
             </article>
 
 
-            <!-- Part 2 -->
-            <article class="pillar-card disabled">
+            <div class="process-arrow">
+                →
+            </div>
 
-                <div class="pillar-icon">
-                    ⚡
-                </div>
 
-                <div class="pillar-content">
+            <article class="process-card">
 
-                    <span class="pillar-status locked-status">
-                        Coming Soon
-                    </span>
+                <span class="process-number">02</span>
 
-                    <h3>
-                        Real-Time Command Stream &amp; History
-                    </h3>
+                <h3>Monitor</h3>
 
-                    <p>
-                        Monitor real-time commands, issue manual
-                        overrides and review command history.
-                    </p>
-
-                    <button class="pillar-button disabled-button"
-                            disabled>
-                        🔒 Locked
-                    </button>
-
-                </div>
+                <p>
+                    WashIQ monitors incoming telemetry and device
+                    connection status.
+                </p>
 
             </article>
 
 
-            <!-- Part 3 -->
-            <article class="pillar-card disabled">
+            <div class="process-arrow">
+                →
+            </div>
 
-                <div class="pillar-icon">
-                    🕸️
-                </div>
 
-                <div class="pillar-content">
+            <article class="process-card">
 
-                    <span class="pillar-status locked-status">
-                        Coming Soon
-                    </span>
+                <span class="process-number">03</span>
 
-                    <h3>
-                        Network Topology &amp; Mesh Routing
-                    </h3>
+                <h3>Detect</h3>
 
-                    <p>
-                        Visualise IoT mesh nodes, analyse network
-                        connections and optimise routing paths.
-                    </p>
+                <p>
+                    Abnormal sensor conditions are identified for further
+                    investigation.
+                </p>
 
-                    <button class="pillar-button disabled-button"
-                            disabled>
-                        🔒 Locked
-                    </button>
+            </article>
 
-                </div>
+
+            <div class="process-arrow">
+                →
+            </div>
+
+
+            <article class="process-card">
+
+                <span class="process-number">04</span>
+
+                <h3>Understand</h3>
+
+                <p>
+                    WashIQ asks the user contextual questions when sensor
+                    data does not provide enough information.
+                </p>
+
+            </article>
+
+
+            <div class="process-arrow">
+                →
+            </div>
+
+
+            <article class="process-card">
+
+                <span class="process-number">05</span>
+
+                <h3>Recommend</h3>
+
+                <p>
+                    Sensor readings and user responses are combined to
+                    produce a contextual recommendation.
+                </p>
 
             </article>
 
         </div>
+
+    </section>
+
+
+    <!-- CONTEXT-AWARE FEATURE -->
+    <section class="context-feature">
+
+        <div class="context-feature-content">
+
+            <span class="section-eyebrow">
+                INTELLIGENT USER ENGAGEMENT
+            </span>
+
+            <h2>
+                Context-Aware Smart Recommendations
+            </h2>
+
+            <p>
+                WashIQ does not automatically assume the cause of an
+                abnormal sensor reading. When additional information is
+                needed, the system interacts with the user to understand
+                the situation before recommending an action.
+            </p>
+
+
+            <div class="example-flow">
+
+                <div class="example-step">
+                    <span>DETECTED CONDITION</span>
+                    <strong>High Vibration</strong>
+                </div>
+
+                <div class="example-arrow">
+                    →
+                </div>
+
+                <div class="example-step">
+                    <span>USER CONTEXT</span>
+                    <strong>Is the machine spinning?</strong>
+                </div>
+
+                <div class="example-arrow">
+                    →
+                </div>
+
+                <div class="example-step">
+                    <span>RECOMMENDATION</span>
+                    <strong>Context-based action</strong>
+                </div>
+
+            </div>
+
+
+            <a asp-controller="Telemetry"
+               asp-action="Index"
+               class="context-button">
+                Explore Sensor Telemetry
+                <span>→</span>
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- SYSTEM MODULES -->
+    <section class="dashboard-section modules-section">
+
+        <div class="section-heading">
+
+            <span class="section-eyebrow">
+                WASHIQ ARCHITECTURE
+            </span>
+
+            <h2>System Modules</h2>
+
+            <p>
+                The WashIQ gateway is organised around three core
+                architectural pillars.
+            </p>
+
+        </div>
+
+
+        <div class="module-grid">
+
+            <!-- MODULE 1 -->
+            <article class="module-card active">
+
+                <div class="module-icon">
+                    📡
+                </div>
+
+                <span class="module-status available">
+                    AVAILABLE
+                </span>
+
+                <h3>
+                    Sensor Data Ingestion &amp; Telemetry
+                </h3>
+
+                <p>
+                    Register IoT sensors, receive telemetry data, monitor
+                    sensor conditions and identify abnormal readings.
+                </p>
+
+                <a asp-controller="Sensors"
+                   asp-action="Index"
+                   class="module-button">
+                    Open Module
+                    <span>→</span>
+                </a>
+
+            </article>
+
+
+            <!-- MODULE 2 -->
+            <article class="module-card disabled">
+
+                <div class="module-icon">
+                    ⚡
+                </div>
+
+                <span class="module-status coming-soon">
+                    COMING SOON
+                </span>
+
+                <h3>
+                    Real-Time Command Stream &amp; History
+                </h3>
+
+                <p>
+                    Monitor real-time commands, issue manual overrides and
+                    review command history.
+                </p>
+
+                <button class="module-button disabled-button"
+                        disabled>
+                    🔒 Locked
+                </button>
+
+            </article>
+
+
+            <!-- MODULE 3 -->
+            <article class="module-card disabled">
+
+                <div class="module-icon">
+                    🕸️
+                </div>
+
+                <span class="module-status coming-soon">
+                    COMING SOON
+                </span>
+
+                <h3>
+                    Network Topology &amp; Mesh Routing
+                </h3>
+
+                <p>
+                    Visualise IoT mesh nodes, analyse network connections
+                    and optimise routing paths.
+                </p>
+
+                <button class="module-button disabled-button"
+                        disabled>
+                    🔒 Locked
+                </button>
+
+            </article>
+
+        </div>
+
+    </section>
+
+
+    <!-- FOOTER MESSAGE -->
+    <section class="dashboard-footer">
+
+        <strong>WashIQ IoT Monitoring Gateway</strong>
+
+        <span>
+            Intelligent monitoring through sensor telemetry and
+            context-aware interaction.
+        </span>
 
     </section>
 
