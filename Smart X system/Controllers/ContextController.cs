@@ -1,10 +1,18 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Smart_X_system.Models;
+using Smart_X_system.Services;
 
 namespace Smart_X_system.Controllers
 {
     public class ContextController : Controller
     {
+        private readonly ContextApiService _contextApiService;
+
+        public ContextController(ContextApiService contextApiService)
+        {
+            _contextApiService = contextApiService;
+        }
+
         [HttpGet]
         public IActionResult Assess(string deviceId)
         {
@@ -24,54 +32,43 @@ namespace Smart_X_system.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Assess(ContextAssessmentViewModel model)
+        public async Task<IActionResult> Assess(
+            ContextAssessmentViewModel model)
         {
             if (!ModelState.IsValid)
             {
                 return View(model);
             }
 
-            string recommendation;
+            var recommendation =
+                await _contextApiService
+                    .AssessContextAsync(model);
 
-            if (model.IsSpinning == "Yes" &&
-                model.IsUnevenLoad == "Yes")
+            if (recommendation == null)
             {
-                recommendation =
-                    "High vibration is likely related to an uneven load during the spin cycle. Redistribute the clothing evenly and restart the spin cycle.";
-            }
-            else if (model.IsSpinning == "Yes" &&
-                     model.IsUnevenLoad == "No")
-            {
-                recommendation =
-                    "The washing machine is spinning but the load does not appear to be uneven. Check that the machine is level and inspect the drum or suspension if high vibration continues.";
-            }
-            else if (model.IsSpinning == "No")
-            {
-                recommendation =
-                    "The high vibration reading was detected while the machine was not spinning. Monitor the next operating cycle and investigate further if the abnormal vibration continues.";
-            }
-            else
-            {
-                recommendation =
-                    "Additional information is required. Monitor the washing machine during its next cycle and check the load if high vibration continues.";
+                ModelState.AddModelError(
+                    "",
+                    "The recommendation could not be generated. " +
+                    "Please try again."
+                );
+
+                return View(model);
             }
 
-            TempData["Recommendation"] = recommendation;
+            TempData["DeviceId"] = recommendation.DeviceId;
+            TempData["AlertType"] = recommendation.AlertType;
+            TempData["Recommendation"] =
+                recommendation.Recommendation;
 
-            return RedirectToAction(
-                nameof(Result),
-                new
-                {
-                    deviceId = model.DeviceId,
-                    alertType = model.AlertType
-                });
+            return RedirectToAction(nameof(Result));
         }
 
         [HttpGet]
-        public IActionResult Result(string deviceId, string alertType)
+        public IActionResult Result()
         {
-            ViewBag.DeviceId = deviceId;
-            ViewBag.AlertType = alertType;
+            ViewBag.DeviceId = TempData["DeviceId"];
+            ViewBag.AlertType = TempData["AlertType"];
+            ViewBag.Recommendation = TempData["Recommendation"];
 
             return View();
         }

@@ -1,12 +1,43 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Smart_X_system_API.Models;
+using Smart_X_system_API.Services;
 
 namespace Smart_X_system_API.Controllers
 {
-    public class ContextController : Controller
+    [ApiController]
+    [Route("api/[controller]")]
+    public class ContextController : ControllerBase
     {
-        public IActionResult Index()
+        private readonly RecommendationService _recommendationService;
+
+        public ContextController(
+            RecommendationService recommendationService)
         {
-            return View();
+            _recommendationService = recommendationService;
+        }
+
+        [HttpPost("assess")]
+        public IActionResult Assess(ContextAssessment assessment)
+        {
+            if (!ModelState.IsValid)
+            {
+                return BadRequest(ModelState);
+            }
+
+            var recommendation =
+                _recommendationService
+                    .GenerateRecommendation(assessment);
+
+            if (recommendation == null)
+            {
+                return NotFound(new
+                {
+                    message =
+                        $"No telemetry found for {assessment.DeviceId}."
+                });
+            }
+
+            return Ok(recommendation);
         }
     }
 }

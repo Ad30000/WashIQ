@@ -15,8 +15,8 @@ namespace Smart_X_system_API
             builder.Services.AddOpenApi();
 
             builder.Services.AddSingleton<SensorService>();
-
             builder.Services.AddSingleton<TelemetryService>();
+            builder.Services.AddSingleton<RecommendationService>();
 
             var app = builder.Build();
 
