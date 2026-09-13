@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Smart_X_system_API.Models;
+using Smart_X_system_API.Services;
 
 namespace Smart_X_system_API.Controllers
 {
@@ -7,55 +8,28 @@ namespace Smart_X_system_API.Controllers
     [Route("api/[controller]")]
     public class SensorsController : ControllerBase
     {
-        private static readonly List<Sensor> Sensors = new()
+        private readonly SensorService _sensorService;
+
+        public SensorsController(SensorService sensorService)
         {
-            new Sensor
-            {
-                DeviceId = "ESP32-001",
-                MacAddress = "AA:BB:CC:DD:EE:01",
-                DeploymentLocation = "Laundry Room 1",
-                Category = "Environmental",
-                SensorType = "Temperature",
-                IsConnected = true,
-                LastSeen = DateTime.UtcNow
-            },
+            _sensorService = sensorService;
+        }
 
-            new Sensor
-            {
-                DeviceId = "ESP32-002",
-                MacAddress = "AA:BB:CC:DD:EE:02",
-                DeploymentLocation = "Laundry Room 1",
-                Category = "Environmental",
-                SensorType = "Water Level",
-                IsConnected = true,
-                LastSeen = DateTime.UtcNow
-            },
-
-            new Sensor
-            {
-                DeviceId = "ESP32-003",
-                MacAddress = "AA:BB:CC:DD:EE:03",
-                DeploymentLocation = "Laundry Room 2",
-                Category = "Actuator",
-                SensorType = "Vibration",
-                IsConnected = true,
-                LastSeen = DateTime.UtcNow
-            }
-        };
-
+        // GET: /api/sensors
         [HttpGet]
         public IActionResult GetSensors()
         {
-            return Ok(Sensors);
+            var sensors = _sensorService.GetAllSensors();
+
+            return Ok(sensors);
         }
 
+        // GET: /api/sensors/ESP32-001
         [HttpGet("{deviceId}")]
         public IActionResult GetSensor(string deviceId)
         {
-            var sensor = Sensors.FirstOrDefault(
-                s => s.DeviceId.Equals(
-                    deviceId,
-                    StringComparison.OrdinalIgnoreCase));
+            var sensor = _sensorService
+                .GetSensorByDeviceId(deviceId);
 
             if (sensor == null)
             {
@@ -68,13 +42,19 @@ namespace Smart_X_system_API.Controllers
             return Ok(sensor);
         }
 
+        // POST: /api/sensors
         [HttpPost]
         public IActionResult RegisterSensor(Sensor sensor)
         {
-            if (Sensors.Any(s =>
-                s.DeviceId.Equals(
-                    sensor.DeviceId,
-                    StringComparison.OrdinalIgnoreCase)))
+            if (string.IsNullOrWhiteSpace(sensor.DeviceId))
+            {
+                return BadRequest(new
+                {
+                    message = "Device ID is required."
+                });
+            }
+
+            if (_sensorService.SensorExists(sensor.DeviceId))
             {
                 return Conflict(new
                 {
@@ -82,15 +62,13 @@ namespace Smart_X_system_API.Controllers
                 });
             }
 
-            sensor.IsConnected = true;
-            sensor.LastSeen = DateTime.UtcNow;
-
-            Sensors.Add(sensor);
+            var registeredSensor =
+                _sensorService.RegisterSensor(sensor);
 
             return CreatedAtAction(
                 nameof(GetSensor),
-                new { deviceId = sensor.DeviceId },
-                sensor);
+                new { deviceId = registeredSensor.DeviceId },
+                registeredSensor);
         }
     }
 }

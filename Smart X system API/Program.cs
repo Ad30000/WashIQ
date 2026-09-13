@@ -1,3 +1,4 @@
+using Smart_X_system_API.Services;
 
 namespace Smart_X_system_API
 {
@@ -12,6 +13,10 @@ namespace Smart_X_system_API
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+
+            builder.Services.AddSingleton<SensorService>();
+
+            builder.Services.AddSingleton<TelemetryService>();
 
             var app = builder.Build();
 

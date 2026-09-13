@@ -1,84 +1,37 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Smart_X_system.Models;
+using Smart_X_system.Services;
 
 namespace Smart_X_system.Controllers
 {
     public class TelemetryController : Controller
     {
-        private static readonly List<Telemetry> TelemetryData = new()
+        private readonly TelemetryApiService _telemetryApiService;
+
+        public TelemetryController(
+            TelemetryApiService telemetryApiService)
         {
-            new Telemetry
-            {
-                Id = 1,
-                DeviceId = "ESP32-001",
-                Temperature = 31.4,
-                WaterLevel = 72.0,
-                Vibration = 0.18,
-                IsConnected = true,
-                RecordedAt = DateTime.UtcNow.AddMinutes(-2),
-                Status = "Normal"
-            },
+            _telemetryApiService = telemetryApiService;
+        }
 
-            new Telemetry
+        [HttpGet]
+        public async Task<IActionResult> Index(string? deviceId)
+        {
+            if (!string.IsNullOrWhiteSpace(deviceId))
             {
-                Id = 2,
-                DeviceId = "ESP32-002",
-                Temperature = 32.1,
-                WaterLevel = 68.5,
-                Vibration = 0.21,
-                IsConnected = true,
-                RecordedAt = DateTime.UtcNow.AddMinutes(-1),
-                Status = "Normal"
-            },
+                var deviceTelemetry =
+                    await _telemetryApiService
+                        .GetTelemetryByDeviceAsync(deviceId);
 
-            new Telemetry
-            {
-                Id = 3,
-                DeviceId = "ESP32-003",
-                Temperature = 34.8,
-                WaterLevel = 71.2,
-                Vibration = 4.85,
-                IsConnected = true,
-                RecordedAt = DateTime.UtcNow,
-                Status = "Warning"
-            },
+                ViewBag.DeviceId = deviceId;
 
-            new Telemetry
-            {
-                Id = 4,
-                DeviceId = "ESP32-001",
-                Temperature = 30.9,
-                WaterLevel = 70.4,
-                Vibration = 0.16,
-                IsConnected = true,
-                RecordedAt = DateTime.UtcNow.AddMinutes(-5),
-                Status = "Normal"
-            },
-
-            new Telemetry
-            {
-                Id = 5,
-                DeviceId = "ESP32-002",
-                Temperature = 33.2,
-                WaterLevel = 76.8,
-                Vibration = 0.24,
-                IsConnected = true,
-                RecordedAt = DateTime.UtcNow.AddMinutes(-4),
-                Status = "Normal"
+                return View(deviceTelemetry);
             }
-        };
 
-        public IActionResult Index()
-        {
-            var latestTelemetry = TelemetryData
-                .GroupBy(t => t.DeviceId)
-                .Select(group => group
-                    .OrderByDescending(t => t.RecordedAt)
-                    .First())
-                .OrderBy(t => t.DeviceId)
-                .ToList();
+            var telemetry =
+                await _telemetryApiService
+                    .GetTelemetryAsync();
 
-            return View(latestTelemetry);
+            return View(telemetry);
         }
     }
 }

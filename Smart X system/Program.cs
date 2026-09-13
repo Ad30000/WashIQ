@@ -16,6 +16,11 @@ namespace Smart_X_system
                 client.BaseAddress = new Uri("https://localhost:7013/");
             });
 
+            builder.Services.AddHttpClient<TelemetryApiService>(client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7013/");
+            });
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
