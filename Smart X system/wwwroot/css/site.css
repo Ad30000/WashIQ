@@ -1889,3 +1889,136 @@
         padding: 25px 18px;
     }
 }
+
+/* =========================================================
+   SENSOR ATTACHMENTS
+   ========================================================= */
+
+.sensor-attachments-section {
+    margin-top: 2rem;
+    padding: 2rem;
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 18px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
+}
+
+    .sensor-attachments-section .section-heading {
+        margin-bottom: 1.5rem;
+    }
+
+        .sensor-attachments-section .section-heading h2 {
+            margin: 0 0 0.4rem;
+            font-size: 1.5rem;
+        }
+
+        .sensor-attachments-section .section-heading p {
+            margin: 0;
+            color: #6b7280;
+        }
+
+.attachment-upload-form {
+    padding: 1.25rem;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+}
+
+.attachment-upload-row {
+    display: flex;
+    align-items: end;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.file-input-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+    min-width: 250px;
+}
+
+    .file-input-wrapper label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #374151;
+    }
+
+    .file-input-wrapper input[type="file"] {
+        width: 100%;
+        padding: 0.65rem;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        background: #ffffff;
+        font-size: 0.9rem;
+    }
+
+.attachment-help {
+    margin: 0.75rem 0 0;
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.attachments-list {
+    margin-top: 2rem;
+}
+
+    .attachments-list h3 {
+        margin-bottom: 1rem;
+        font-size: 1.1rem;
+    }
+
+.attachment-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+
+.attachment-information {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+    .attachment-information strong {
+        color: #111827;
+    }
+
+    .attachment-information span {
+        font-size: 0.8rem;
+        color: #6b7280;
+    }
+
+.empty-attachments {
+    margin-top: 1.5rem;
+    padding: 1.25rem;
+    text-align: center;
+    border: 1px dashed #d1d5db;
+    border-radius: 10px;
+    color: #6b7280;
+    background: #f9fafb;
+}
+
+@media (max-width: 768px) {
+
+    .sensor-attachments-section {
+        padding: 1.25rem;
+    }
+
+    .attachment-upload-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .attachment-item {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
