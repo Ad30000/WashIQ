@@ -1,4 +1,4 @@
-﻿@model Smart_X_system.Models.Sensor
+﻿@model Smart_X_system.Models.SensorDetailsViewModel
 
 @{
     ViewData["Title"] = "Sensor Details";
@@ -11,14 +11,14 @@
         <div>
             <span class="page-eyebrow">WASHIQ / SENSOR DETAILS</span>
 
-            <h1>@Model.DeviceId</h1>
+            <h1>@Model.Sensor.DeviceId</h1>
 
             <p>
                 View detailed information about this registered WashIQ device.
             </p>
         </div>
 
-        @if (Model.IsConnected)
+        @if (Model.Sensor.IsConnected)
         {
             <span class="connection-status connected">
                 <span class="status-dot"></span>
@@ -46,7 +46,7 @@
 
             <div>
                 <span class="detail-label">Device ID</span>
-                <h2>@Model.DeviceId</h2>
+                <h2>@Model.Sensor.DeviceId</h2>
             </div>
 
         </div>
@@ -56,28 +56,28 @@
 
             <div class="detail-item">
                 <span class="detail-label">Sensor Type</span>
-                <strong>@Model.SensorType</strong>
+                <strong>@Model.Sensor.SensorType</strong>
             </div>
 
             <div class="detail-item">
                 <span class="detail-label">Category</span>
-                <strong>@Model.Category</strong>
+                <strong>@Model.Sensor.Category</strong>
             </div>
 
             <div class="detail-item">
                 <span class="detail-label">MAC Address</span>
-                <strong>@Model.MacAddress</strong>
+                <strong>@Model.Sensor.MacAddress</strong>
             </div>
 
             <div class="detail-item">
                 <span class="detail-label">Deployment Location</span>
-                <strong>@Model.DeploymentLocation</strong>
+                <strong>@Model.Sensor.DeploymentLocation</strong>
             </div>
 
             <div class="detail-item">
                 <span class="detail-label">Connection Status</span>
 
-                @if (Model.IsConnected)
+                @if (Model.Sensor.IsConnected)
                 {
                     <strong class="status-text connected-text">
                         Connected
@@ -94,7 +94,7 @@
             <div class="detail-item">
                 <span class="detail-label">Last Seen</span>
                 <strong>
-                    @Model.LastSeen.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")
+                    @Model.Sensor.LastSeen.ToLocalTime().ToString("dd MMM yyyy HH:mm:ss")
                 </strong>
             </div>
 
@@ -105,7 +105,7 @@
 
             <a asp-controller="Telemetry"
                asp-action="Index"
-               asp-route-deviceId="@Model.DeviceId"
+               asp-route-deviceId="@Model.Sensor.DeviceId"
                class="primary-button">
                 View Telemetry
             </a>
@@ -139,3 +139,121 @@
     </div>
 
 </div>
+
+<section class="sensor-attachments-section">
+
+    <div class="section-heading">
+        <div>
+            <h2>Attachments</h2>
+            <p>
+                Attach configuration files, deployment photos,
+                or hardware logs to this sensor.
+            </p>
+        </div>
+    </div>
+
+    <form asp-controller="Sensors"
+          asp-action="UploadAttachment"
+          method="post"
+          enctype="multipart/form-data"
+          class="attachment-upload-form">
+
+        @Html.AntiForgeryToken()
+
+        <input type="hidden"
+               name="deviceId"
+               value="@Model.Sensor.DeviceId" />
+
+        <div class="attachment-upload-row">
+
+            <div class="file-input-wrapper">
+                <label for="file">Select a file</label>
+
+                <input type="file"
+                       id="file"
+                       name="file"
+                       accept=".jpg,.jpeg,.png,.pdf,.txt,.log,.csv,.json"
+                       required />
+            </div>
+
+            <button type="submit"
+                    class="primary-button">
+                Upload Attachment
+            </button>
+
+        </div>
+
+        <p class="attachment-help">
+            Supported: JPG, PNG, PDF, TXT, LOG, CSV and JSON.
+            Maximum file size: 10 MB.
+        </p>
+
+    </form>
+
+
+    @if (Model.Attachments.Any())
+    {
+        <div class="attachments-list">
+
+            <h3>Attached Files</h3>
+
+            @foreach (var attachment in Model.Attachments)
+            {
+                <div class="attachment-item">
+
+                    <div class="attachment-information">
+
+                        <strong>
+                            @attachment.FileName
+                        </strong>
+
+                        <span>
+                            @FormatFileSize(attachment.FileSize)
+                        </span>
+
+                        <span>
+                            Uploaded
+                            @attachment.UploadedAt.ToLocalTime().ToString("dd MMM yyyy HH:mm")
+                        </span>
+
+                    </div>
+
+                    <a asp-controller="Sensors"
+                       asp-action="DownloadAttachment"
+                       asp-route-deviceId="@Model.Sensor.DeviceId"
+                       asp-route-id="@attachment.Id"
+                       class="secondary-button">
+                        Download
+                    </a>
+
+                </div>
+            }
+
+        </div>
+    }
+    else
+    {
+        <div class="empty-attachments">
+            <p>No files have been attached to this sensor yet.</p>
+        </div>
+    }
+
+</section>
+
+
+@functions {
+    private static string FormatFileSize(long bytes)
+    {
+        if (bytes < 1024)
+        {
+            return $"{bytes} B";
+        }
+
+        if (bytes < 1024 * 1024)
+        {
+            return $"{bytes / 1024.0:F1} KB";
+        }
+
+        return $"{bytes / (1024.0 * 1024.0):F1} MB";
+    }
+}
