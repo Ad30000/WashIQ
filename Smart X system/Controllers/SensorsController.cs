@@ -1,62 +1,36 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Smart_X_system.Models;
+using Smart_X_system.Services;
 
 namespace Smart_X_system.Controllers
 {
     public class SensorsController : Controller
     {
-        private static readonly List<Sensor> Sensors = new()
+        private readonly SensorApiService _sensorApiService;
+
+        public SensorsController(SensorApiService sensorApiService)
         {
-            new Sensor
-            {
-                DeviceId = "ESP32-001",
-                MacAddress = "AA:BB:CC:DD:EE:01",
-                DeploymentLocation = "Laundry Room 1",
-                Category = "Environmental",
-                SensorType = "Temperature",
-                IsConnected = true,
-                LastSeen = DateTime.UtcNow
-            },
-
-            new Sensor
-            {
-                DeviceId = "ESP32-002",
-                MacAddress = "AA:BB:CC:DD:EE:02",
-                DeploymentLocation = "Laundry Room 1",
-                Category = "Environmental",
-                SensorType = "Water Level",
-                IsConnected = true,
-                LastSeen = DateTime.UtcNow
-            },
-
-            new Sensor
-            {
-                DeviceId = "ESP32-003",
-                MacAddress = "AA:BB:CC:DD:EE:03",
-                DeploymentLocation = "Laundry Room 2",
-                Category = "Actuator",
-                SensorType = "Vibration",
-                IsConnected = true,
-                LastSeen = DateTime.UtcNow
-            }
-        };
-
-        public IActionResult Index()
-        {
-            return View(Sensors);
+            _sensorApiService = sensorApiService;
         }
 
         [HttpGet]
-        public IActionResult Details(string deviceId)
+        public async Task<IActionResult> Index()
+        {
+            var sensors = await _sensorApiService.GetSensorsAsync();
+
+            return View(sensors);
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Details(string deviceId)
         {
             if (string.IsNullOrWhiteSpace(deviceId))
             {
                 return RedirectToAction(nameof(Index));
             }
 
-            var sensor = Sensors.FirstOrDefault(
-                s => s.DeviceId.Equals(deviceId, StringComparison.OrdinalIgnoreCase)
-            );
+            var sensor = await _sensorApiService
+                .GetSensorAsync(deviceId);
 
             if (sensor == null)
             {
@@ -74,17 +48,24 @@ namespace Smart_X_system.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Register(Sensor sensor)
+        public async Task<IActionResult> Register(Sensor sensor)
         {
             if (!ModelState.IsValid)
             {
                 return View(sensor);
             }
 
-            sensor.IsConnected = true;
-            sensor.LastSeen = DateTime.UtcNow;
+            var registeredSensor = await _sensorApiService
+                .RegisterSensorAsync(sensor);
 
-            Sensors.Add(sensor);
+            if (registeredSensor == null)
+            {
+                ModelState.AddModelError(
+                    "",
+                    "The sensor could not be registered.");
+
+                return View(sensor);
+            }
 
             TempData["SuccessMessage"] =
                 $"Sensor {sensor.DeviceId} was registered successfully.";

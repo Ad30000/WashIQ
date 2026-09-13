@@ -1,3 +1,5 @@
+using Smart_X_system.Services;
+
 namespace Smart_X_system
 {
     public class Program
@@ -8,6 +10,11 @@ namespace Smart_X_system
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            builder.Services.AddHttpClient<SensorApiService>(client =>
+            {
+                client.BaseAddress = new Uri("https://localhost:7013/");
+            });
 
             var app = builder.Build();
 
