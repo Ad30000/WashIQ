@@ -10,10 +10,14 @@ namespace Smart_X_system_API.Controllers
     {
         private readonly TelemetryService _telemetryService;
 
+        private readonly TelemetryBatchService _telemetryBatchService;
+
         public TelemetryController(
-            TelemetryService telemetryService)
+          TelemetryService telemetryService,
+          TelemetryBatchService telemetryBatchService)
         {
             _telemetryService = telemetryService;
+            _telemetryBatchService = telemetryBatchService;
         }
 
         // GET: /api/telemetry
@@ -81,6 +85,83 @@ namespace Smart_X_system_API.Controllers
                     message = ex.Message
                 });
             }
+        }
+
+        [HttpPost("packet-test")]
+        public IActionResult TestTelemetryPacket()
+        {
+            var temperature1 =
+                new TelemetryPacket<float>(
+                    "ESP32-003",
+                    "Temperature",
+                    34.8f,
+                    (a, b) => (a + b) / 2);
+
+            var temperature2 =
+                new TelemetryPacket<float>(
+                    "ESP32-003",
+                    "Temperature",
+                    35.2f,
+                    (a, b) => (a + b) / 2);
+
+            var combinedTemperature =
+                temperature1 + temperature2;
+
+            var powerPacket =
+                new TelemetryPacket<int>(
+                    "ESP32-003",
+                    "Power",
+                    450,
+                    (a, b) => a + b);
+
+            return Ok(new
+            {
+                temperaturePacketType =
+                    typeof(TelemetryPacket<float>).Name,
+
+                firstTemperature =
+                    temperature1.Value,
+
+                secondTemperature =
+                    temperature2.Value,
+
+                aggregatedTemperature =
+                    combinedTemperature.Value,
+
+                powerPacketType =
+                    typeof(TelemetryPacket<int>).Name,
+
+                powerValue =
+                    powerPacket.Value
+            });
+        }
+
+        [HttpGet("batch-test/{deviceId}")]
+        public IActionResult TestHistoricalBatches(string deviceId)
+        {
+            var processedTelemetry =
+                _telemetryBatchService
+                    .ProcessHistoricalBatches(deviceId);
+
+            if (!processedTelemetry.Any())
+            {
+                return NotFound(new
+                {
+                    message =
+                        $"No telemetry found for {deviceId}."
+                });
+            }
+
+            return Ok(new
+            {
+                deviceId = deviceId,
+
+                structure = "Jagged Array -> List<Telemetry>",
+
+                batchCount = processedTelemetry.Count,
+
+                processedTelemetry = processedTelemetry
+            });
         }
     }
 }

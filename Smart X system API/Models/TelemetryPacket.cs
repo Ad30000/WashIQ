@@ -1,0 +1,70 @@
+﻿namespace Smart_X_system_API.Models
+{
+    public class TelemetryPacket<T>
+    {
+        public string DeviceId { get; set; } = string.Empty;
+
+        public string MetricType { get; set; } = string.Empty;
+
+        public T Value { get; set; } = default!;
+
+        public DateTime RecordedAt { get; set; }
+
+        public Func<T, T, T> Aggregator { get; set; }
+
+            = (first, second) => first;
+
+        public TelemetryPacket()
+        {
+        }
+
+        public TelemetryPacket(
+            string deviceId,
+            string metricType,
+            T value,
+            Func<T, T, T>? aggregator = null)
+        {
+            DeviceId = deviceId;
+            MetricType = metricType;
+            Value = value;
+            RecordedAt = DateTime.UtcNow;
+
+            if (aggregator != null)
+            {
+                Aggregator = aggregator;
+            }
+        }
+
+        public static TelemetryPacket<T> operator +(
+            TelemetryPacket<T> left,
+            TelemetryPacket<T> right)
+        {
+            if (!left.DeviceId.Equals(
+                    right.DeviceId,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "Telemetry packets must belong to the same device.");
+            }
+
+            if (!left.MetricType.Equals(
+                    right.MetricType,
+                    StringComparison.OrdinalIgnoreCase))
+            {
+                throw new InvalidOperationException(
+                    "Telemetry packets must contain the same metric type.");
+            }
+
+            return new TelemetryPacket<T>
+            {
+                DeviceId = left.DeviceId,
+                MetricType = left.MetricType,
+                Value = left.Aggregator(
+                    left.Value,
+                    right.Value),
+                RecordedAt = right.RecordedAt,
+                Aggregator = left.Aggregator
+            };
+        }
+    }
+}

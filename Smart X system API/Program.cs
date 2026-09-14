@@ -14,6 +14,7 @@ namespace Smart_X_system_API
             builder.Services.AddSingleton<TelemetryService>();
             builder.Services.AddSingleton<RecommendationService>();
             builder.Services.AddSingleton<AttachmentService>();
+            builder.Services.AddSingleton<TelemetryBatchService>();
 
             builder.Services.AddOpenApi();
 

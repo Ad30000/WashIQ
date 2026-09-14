@@ -49,7 +49,6 @@ namespace Smart_X_system_API.Services
                 : _telemetryData.Max(t => t.Id) + 1;
 
             telemetry.RecordedAt = DateTime.UtcNow;
-
             telemetry.Status = DetermineStatus(telemetry);
 
             sensor.IsConnected = telemetry.IsConnected;
@@ -58,6 +57,19 @@ namespace Smart_X_system_API.Services
             _telemetryData.Add(telemetry);
 
             return telemetry;
+        }
+
+        public TelemetryPacket<T> CreateTelemetryPacket<T>(
+            string deviceId,
+            string metricType,
+            T value,
+            Func<T, T, T>? aggregator = null)
+        {
+            return new TelemetryPacket<T>(
+                deviceId,
+                metricType,
+                value,
+                aggregator);
         }
 
         private static string DetermineStatus(
