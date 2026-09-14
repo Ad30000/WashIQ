@@ -4,6 +4,7 @@ using Smart_X_system_API.Services;
 
 namespace Smart_X_system_API.Controllers
 {
+    // Microsoft,(n.d)
     [ApiController]
     [Route("api/[controller]")]
     public class TelemetryController : ControllerBase
@@ -20,6 +21,7 @@ namespace Smart_X_system_API.Controllers
             _telemetryBatchService = telemetryBatchService;
         }
 
+        // Microsoft,(n.d)
         // GET: /api/telemetry
         [HttpGet]
         public IActionResult GetTelemetry()
@@ -50,6 +52,7 @@ namespace Smart_X_system_API.Controllers
             return Ok(telemetry);
         }
 
+        // Microsoft,(n.d)
         // POST: /api/telemetry
         [HttpPost]
         public IActionResult ReceiveTelemetry(
@@ -87,6 +90,7 @@ namespace Smart_X_system_API.Controllers
             }
         }
 
+        // Microsoft,(n.d)
         [HttpPost("packet-test")]
         public IActionResult TestTelemetryPacket()
         {
@@ -136,6 +140,7 @@ namespace Smart_X_system_API.Controllers
             });
         }
 
+        // Microsoft,(n.d)
         [HttpGet("batch-test/{deviceId}")]
         public IActionResult TestHistoricalBatches(string deviceId)
         {
@@ -165,3 +170,9 @@ namespace Smart_X_system_API.Controllers
         }
     }
 }
+
+//Title: Overview of ASP.NET Core MVC
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0&utm_source=chatgpt.com

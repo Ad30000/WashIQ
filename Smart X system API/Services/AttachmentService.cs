@@ -8,6 +8,7 @@ namespace Smart_X_system_API.Services
         private readonly SensorService _sensorService;
         private readonly IWebHostEnvironment _environment;
 
+        // Microsoft,(n.d)
         private readonly string[] _allowedExtensions =
         {
             ".jpg",
@@ -30,6 +31,7 @@ namespace Smart_X_system_API.Services
             _environment = environment;
         }
 
+        // Microsoft,(n.d)
         public async Task<SensorAttachment> UploadAsync(
             string deviceId,
             IFormFile file)
@@ -111,6 +113,7 @@ namespace Smart_X_system_API.Services
             return attachment;
         }
 
+        // Microsoft,(n.d)
         public List<SensorAttachment> GetAttachmentsByDevice(
             string deviceId)
         {
@@ -122,12 +125,14 @@ namespace Smart_X_system_API.Services
                 .ToList();
         }
 
+        // Microsoft,(n.d)
         public SensorAttachment? GetAttachment(int id)
         {
             return _attachments.FirstOrDefault(
                 a => a.Id == id);
         }
 
+        // Microsoft,(n.d)
         public string? GetFilePath(int id)
         {
             var attachment = GetAttachment(id);
@@ -153,3 +158,10 @@ namespace Smart_X_system_API.Services
         }
     }
 }
+
+
+//Title: Upload files in ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/models/file-uploads?view=aspnetcore-10.0&utm_source=chatgpt.com

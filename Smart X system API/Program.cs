@@ -10,6 +10,7 @@ namespace Smart_X_system_API
 
             builder.Services.AddControllers();
 
+            // Microsoft,(n.d)
             builder.Services.AddSingleton<SensorService>();
             builder.Services.AddSingleton<TelemetryService>();
             builder.Services.AddSingleton<RecommendationService>();
@@ -39,3 +40,9 @@ namespace Smart_X_system_API
         }
     }
 }
+
+//Title: Overview of ASP.NET Core MVC
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0&utm_source=chatgpt.com

@@ -30,10 +30,13 @@ namespace Smart_X_system_API.Services
             //
             // [Temperature, WaterLevel, Vibration]
             //
+
+            // Microsoft,(n.d)
             var historicalBatches = new double?[telemetry.Count][];
 
             for (int i = 0; i < telemetry.Count; i++)
             {
+                // Microsoft,(n.d)
                 historicalBatches[i] = new double?[]
                 {
                     telemetry[i].Temperature,
@@ -42,6 +45,7 @@ namespace Smart_X_system_API.Services
                 };
             }
 
+            // Microsoft,(n.d)
             // Convert the processed jagged-array data
             // back into an optimised List<Telemetry>.
             var processedTelemetry = new List<Telemetry>();
@@ -66,3 +70,16 @@ namespace Smart_X_system_API.Services
         }
     }
 }
+
+//Title: Arrays
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/builtin-types/arrays?utm_source=chatgpt.com
+
+
+//Title: Generic types and methods
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/generics?utm_source=chatgpt.com
