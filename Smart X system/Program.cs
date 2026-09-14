@@ -11,6 +11,7 @@ namespace Smart_X_system
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            // Microsoft,(n.d)
             builder.Services.AddHttpClient<SensorApiService>(client =>
             {
                 client.BaseAddress = new Uri("https://localhost:7013/");
@@ -56,3 +57,9 @@ namespace Smart_X_system
         }
     }
 }
+
+//Title: Make HTTP requests with IHttpClientFactory in ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-10.0&utm_source=chatgpt.com

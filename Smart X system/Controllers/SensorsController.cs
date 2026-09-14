@@ -4,6 +4,7 @@ using Smart_X_system.Services;
 
 namespace Smart_X_system.Controllers
 {
+    // Microsoft,(n.d)
     public class SensorsController : Controller
     {
         private readonly SensorApiService _sensorApiService;
@@ -17,11 +18,13 @@ namespace Smart_X_system.Controllers
             _attachmentApiService = attachmentApiService;
         }
 
+        // Microsoft,(n.d)
         [HttpGet]
         public async Task<IActionResult> Index()
         {
             var sensors = await _sensorApiService.GetSensorsAsync();
 
+            // Microsoft,(n.d)
             return View(sensors);
         }
 
@@ -173,3 +176,10 @@ namespace Smart_X_system.Controllers
         }
     }
 }
+
+
+//Title: Overview of ASP.NET Core MVC
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0&utm_source=chatgpt.com

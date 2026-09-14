@@ -2,6 +2,7 @@
 
 namespace Smart_X_system.Models
 {
+    // Microsoft,(n.d)
     public class ContextAssessmentViewModel
     {
         public string DeviceId { get; set; } = string.Empty;
@@ -17,3 +18,9 @@ namespace Smart_X_system.Models
         public string IsUnevenLoad { get; set; } = string.Empty;
     }
 }
+
+//Title: Views in ASP.NET Core MVC
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/views/overview?view=aspnetcore-10.0&utm_source=chatgpt.com
