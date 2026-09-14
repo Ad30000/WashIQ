@@ -633,7 +633,7 @@ For the quickest way to run WashIQ:
 
 # Demo Video
 
-[Paste your demo video link here]
+
 
 ---
 
