@@ -8,23 +8,36 @@ namespace Smart_X_system.Controllers
     {
         private readonly ContextApiService _contextApiService;
 
-        public ContextController(ContextApiService contextApiService)
+        public ContextController(
+            ContextApiService contextApiService)
         {
             _contextApiService = contextApiService;
         }
 
         [HttpGet]
-        public IActionResult Assess(string deviceId)
+        public async Task<IActionResult> Assess(
+            string deviceId)
         {
             if (string.IsNullOrWhiteSpace(deviceId))
             {
-                return RedirectToAction("Index", "Telemetry");
+                return RedirectToAction(
+                    "Index",
+                    "Telemetry");
+            }
+
+            var assessmentInfo =
+                await _contextApiService
+                    .GetAssessmentInfoAsync(deviceId);
+
+            if (assessmentInfo == null)
+            {
+                return NotFound();
             }
 
             var model = new ContextAssessmentViewModel
             {
-                DeviceId = deviceId,
-                AlertType = "High Vibration"
+                DeviceId = assessmentInfo.DeviceId,
+                AlertType = assessmentInfo.AlertType
             };
 
             return View(model);
@@ -49,14 +62,17 @@ namespace Smart_X_system.Controllers
                 ModelState.AddModelError(
                     "",
                     "The recommendation could not be generated. " +
-                    "Please try again."
-                );
+                    "Please try again.");
 
                 return View(model);
             }
 
-            TempData["DeviceId"] = recommendation.DeviceId;
-            TempData["AlertType"] = recommendation.AlertType;
+            TempData["DeviceId"] =
+                recommendation.DeviceId;
+
+            TempData["AlertType"] =
+                recommendation.AlertType;
+
             TempData["Recommendation"] =
                 recommendation.Recommendation;
 
@@ -66,9 +82,14 @@ namespace Smart_X_system.Controllers
         [HttpGet]
         public IActionResult Result()
         {
-            ViewBag.DeviceId = TempData["DeviceId"];
-            ViewBag.AlertType = TempData["AlertType"];
-            ViewBag.Recommendation = TempData["Recommendation"];
+            ViewBag.DeviceId =
+                TempData["DeviceId"];
+
+            ViewBag.AlertType =
+                TempData["AlertType"];
+
+            ViewBag.Recommendation =
+                TempData["Recommendation"];
 
             return View();
         }

@@ -11,6 +11,25 @@ namespace Smart_X_system_API.Services
             _telemetryService = telemetryService;
         }
 
+        public ContextAssessmentInfo? GetAssessmentInfo(
+            string deviceId)
+        {
+            var telemetry = _telemetryService
+                .GetTelemetryByDevice(deviceId)
+                .FirstOrDefault();
+
+            if (telemetry == null)
+            {
+                return null;
+            }
+
+            return new ContextAssessmentInfo
+            {
+                DeviceId = deviceId,
+                AlertType = DetermineAlertType(telemetry)
+            };
+        }
+
         public RecommendationResponse? GenerateRecommendation(
             ContextAssessment assessment)
         {
@@ -29,8 +48,8 @@ namespace Smart_X_system_API.Services
 
             if (alertType == "High Vibration")
             {
-                recommendation = GenerateVibrationRecommendation(
-                    assessment);
+                recommendation =
+                    GenerateVibrationRecommendation(assessment);
             }
             else
             {
@@ -47,7 +66,8 @@ namespace Smart_X_system_API.Services
             };
         }
 
-        private static string DetermineAlertType(Telemetry telemetry)
+        private static string DetermineAlertType(
+            Telemetry telemetry)
         {
             if (telemetry.Vibration.HasValue &&
                 telemetry.Vibration.Value >= 4.0)
