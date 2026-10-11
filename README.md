@@ -576,6 +576,22 @@ WashIQ
 │   │   └── AttachmentApiService.cs
 │   │
 │   └── Views
+│       ├── Context
+│       │   ├── Assess.cshtml
+│       │   └── Results.cshtml
+│       │
+│       ├── Sensors
+│       │   ├── Index.cshtml
+│       │   ├── Details.cshtml
+│       │   └── Create.cshtml
+│       │
+│       ├── Telemetry
+│       │   └── Index.cshtml
+│       │
+│       └── Shared
+│           ├── _Layout.cshtml
+│           ├── _ValidationScriptsPartial.cshtml
+│           └── _ViewImports.cshtml
 │
 └── Smart_X_system_API
     │
@@ -628,6 +644,12 @@ For the quickest way to run WashIQ:
 
 8. Use the WashIQ interface.
 ```
+
+---
+
+# Demo Video
+
+https://youtu.be/J_4Hgj6qd5o
 
 ---
 
