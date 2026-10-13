@@ -4,6 +4,12 @@ namespace Smart_X_system.Models
 {
     public class Sensor
     {
+        [Required(ErrorMessage = "Sensor name is required.")]
+        [StringLength(80, ErrorMessage = "Sensor name cannot exceed 80 characters.")]
+        [Display(Name = "Sensor Name")]
+        public string Name { get; set; } = string.Empty;
+
+
         [Required(ErrorMessage = "Device ID is required.")]
         [Display(Name = "Device ID")]
         public string DeviceId { get; set; } = string.Empty;

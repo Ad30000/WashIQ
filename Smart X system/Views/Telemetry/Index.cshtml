@@ -85,7 +85,17 @@
 
                     <div>
                         <span class="telemetry-device-label">
-                            DEVICE
+                            SENSOR
+                        </span>
+
+                        <h3>
+                            @(string.IsNullOrWhiteSpace(telemetry.SensorName)
+                                ? telemetry.DeviceId
+                                : telemetry.SensorName)
+                        </h3>
+
+                        <span class="telemetry-device-label">
+                            Device ID: @telemetry.DeviceId
                         </span>
 
                         <h3>

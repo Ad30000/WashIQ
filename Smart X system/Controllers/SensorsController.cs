@@ -86,7 +86,7 @@ namespace Smart_X_system.Controllers
             }
 
             TempData["SuccessMessage"] =
-                $"Sensor {sensor.DeviceId} was registered successfully.";
+                   $"{registeredSensor.Name} ({registeredSensor.DeviceId}) was registered successfully.";
 
             return RedirectToAction(nameof(Index));
         }

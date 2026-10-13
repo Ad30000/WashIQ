@@ -18,19 +18,21 @@ namespace Smart_X_system_API.Services
         public List<Telemetry> GetAllTelemetry()
         {
             return _telemetryData
-                .OrderByDescending(t => t.RecordedAt)
-                .ToList();
+        .OrderByDescending(t => t.RecordedAt)
+        .Select(AttachSensorName)
+        .ToList();
         }
 
         public List<Telemetry> GetTelemetryByDevice(
             string deviceId)
         {
             return _telemetryData
-                .Where(t => t.DeviceId.Equals(
-                    deviceId,
-                    StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(t => t.RecordedAt)
-                .ToList();
+        .Where(t => t.DeviceId.Equals(
+            deviceId,
+            StringComparison.OrdinalIgnoreCase))
+        .OrderByDescending(t => t.RecordedAt)
+        .Select(AttachSensorName)
+        .ToList();
         }
 
         public Telemetry AddTelemetry(Telemetry telemetry)
@@ -43,6 +45,8 @@ namespace Smart_X_system_API.Services
                 throw new InvalidOperationException(
                     $"Sensor {telemetry.DeviceId} is not registered.");
             }
+
+            telemetry.SensorName = sensor.Name;
 
             telemetry.Id = _telemetryData.Count == 0
                 ? 1
@@ -124,6 +128,16 @@ namespace Smart_X_system_API.Services
                     Status = "Warning"
                 }
             });
+        }
+
+        private Telemetry AttachSensorName(Telemetry telemetry)
+        {
+            var sensor = _sensorService.GetSensorByDeviceId(
+                telemetry.DeviceId);
+
+            telemetry.SensorName = sensor?.Name ?? telemetry.DeviceId;
+
+            return telemetry;
         }
     }
 }

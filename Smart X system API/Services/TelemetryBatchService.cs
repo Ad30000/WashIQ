@@ -56,6 +56,7 @@ namespace Smart_X_system_API.Services
                     new Telemetry
                     {
                         Id = telemetry[i].Id,
+                        SensorName = telemetry[i].SensorName,
                         DeviceId = telemetry[i].DeviceId,
                         Temperature = historicalBatches[i][0],
                         WaterLevel = historicalBatches[i][1],

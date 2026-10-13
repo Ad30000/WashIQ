@@ -6,6 +6,8 @@ namespace Smart_X_system_API.Models
     {
         public int Id { get; set; }
 
+        public string SensorName { get; set; } = string.Empty;
+
         [Required]
         public string DeviceId { get; set; } = string.Empty;
 

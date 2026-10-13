@@ -45,8 +45,7 @@ namespace Smart_X_system.Services
                 return null;
             }
 
-            return await response.Content
-                .ReadFromJsonAsync<Sensor>();
+            return await response.Content.ReadFromJsonAsync<Sensor>();
         }
     }
 }

@@ -8,6 +8,7 @@ namespace Smart_X_system_API.Services
         {
             new Sensor
             {
+                Name = "Temperature Sensor 1",
                 DeviceId = "ESP32-001",
                 MacAddress = "AA:BB:CC:DD:EE:01",
                 DeploymentLocation = "Laundry Room 1",
@@ -19,6 +20,7 @@ namespace Smart_X_system_API.Services
 
             new Sensor
             {
+                Name = "Water Level Sensor 1",
                 DeviceId = "ESP32-002",
                 MacAddress = "AA:BB:CC:DD:EE:02",
                 DeploymentLocation = "Laundry Room 1",
@@ -30,6 +32,7 @@ namespace Smart_X_system_API.Services
 
             new Sensor
             {
+                Name = "Washing Machine Vibration Sensor",
                 DeviceId = "ESP32-003",
                 MacAddress = "AA:BB:CC:DD:EE:03",
                 DeploymentLocation = "Laundry Room 2",
