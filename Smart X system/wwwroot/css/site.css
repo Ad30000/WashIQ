@@ -412,6 +412,11 @@
 }
 
 
+/* Space between Smart Recommendations and System Modules */
+.modules-section {
+    margin-top: 48px;
+}
+
 /* =========================================================
    SYSTEM MODULES
    ========================================================= */
