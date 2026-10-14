@@ -1,0 +1,93 @@
+﻿@{
+    ViewData["Title"] = "Real-Time Command Stream";
+}
+
+<div class="container py-4">
+    <div class="mb-4">
+        <span class="text-uppercase text-secondary small">
+            WASHIQ IOT ECOSYSTEM
+        </span>
+
+        <h1 class="mt-2">Real-Time Command Stream &amp; History</h1>
+
+        <p class="text-secondary">
+            Monitor sensor activity, review alerts and manage simulated
+            device commands from one dashboard.
+        </p>
+    </div>
+
+    <div class="alert alert-info" role="status">
+        <strong>Command Stream module:</strong>
+        The interface is ready for API integration.
+        Live telemetry and command processing will be connected next.
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Registered Devices</h2>
+                    <p class="mb-0">
+                        Device information will load from the API.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Active Alerts</h2>
+                    <p class="mb-0">
+                        Priority alert monitoring will be implemented next.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h6 text-secondary">Command History</h2>
+                    <p class="mb-0">
+                        Command history and undo will be implemented next.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Device Commands</h2>
+        </div>
+
+        <div class="card-body">
+            <p class="text-secondary">
+                Manual override controls will be connected to the API
+                after the command-processing service is implemented.
+            </p>
+
+            <button class="btn btn-secondary" disabled>
+                Send Command
+            </button>
+
+            <button class="btn btn-outline-secondary ms-2" disabled>
+                Undo Last Command
+            </button>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Recent Telemetry and Alerts</h2>
+        </div>
+
+        <div class="card-body">
+            <p class="text-secondary mb-0">
+                Telemetry history, device filtering and prioritised
+                alerts will appear here.
+            </p>
+        </div>
+    </div>
+</div>

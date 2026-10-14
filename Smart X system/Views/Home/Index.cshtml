@@ -423,31 +423,35 @@
 
 
             <!-- MODULE 2 -->
-            <article class="module-card disabled">
+            
+<article class="module-card active">
 
-                <div class="module-icon">
-                    ⚡
-                </div>
+    <div class="module-icon">
+        ⚡
+    </div>
 
-                <span class="module-status coming-soon">
-                    COMING SOON
-                </span>
+    <span class="module-status available">
+        AVAILABLE
+    </span>
 
-                <h3>
-                    Real-Time Command Stream &amp; History
-                </h3>
+    <h3>
+        Real-Time Command Stream &amp; History
+    </h3>
 
-                <p>
-                    Monitor real-time commands, issue manual overrides and
-                    review command history.
-                </p>
+    <p>
+        Monitor sensor activity, review alerts, issue simulated
+        manual overrides and inspect command history.
+    </p>
 
-                <button class="module-button disabled-button"
-                        disabled>
-                    🔒 Locked
-                </button>
+    <a asp-controller="CommandStream"
+       asp-action="Index"
+       class="module-button">
+        Open Module
+        <span>→</span>
+    </a>
 
-            </article>
+</article>
+
 
 
             <!-- MODULE 3 -->
