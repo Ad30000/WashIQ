@@ -13,12 +13,17 @@ namespace Smart_X_system_API.Controllers
 
         private readonly TelemetryBatchService _telemetryBatchService;
 
+        private readonly CommandStreamService _commandStreamService;
+
         public TelemetryController(
           TelemetryService telemetryService,
-          TelemetryBatchService telemetryBatchService)
+          TelemetryBatchService telemetryBatchService,
+          CommandStreamService commandStreamService)
+
         {
             _telemetryService = telemetryService;
             _telemetryBatchService = telemetryBatchService;
+            _commandStreamService = commandStreamService;
         }
 
         // Microsoft,(n.d)
@@ -70,8 +75,7 @@ namespace Smart_X_system_API.Controllers
             try
             {
                 var result =
-                    _telemetryService.AddTelemetry(
-                        telemetry);
+                    _commandStreamService.ProcessIncomingTelemetry(telemetry);
 
                 return CreatedAtAction(
                     nameof(GetTelemetryByDevice),

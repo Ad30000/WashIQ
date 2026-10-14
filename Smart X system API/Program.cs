@@ -13,6 +13,7 @@ namespace Smart_X_system_API
             // Microsoft,(n.d)
             builder.Services.AddSingleton<SensorService>();
             builder.Services.AddSingleton<TelemetryService>();
+            builder.Services.AddSingleton<CommandStreamService>();
             builder.Services.AddSingleton<RecommendationService>();
             builder.Services.AddSingleton<AttachmentService>();
             builder.Services.AddSingleton<TelemetryBatchService>();

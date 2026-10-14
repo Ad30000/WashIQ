@@ -1,0 +1,266 @@
+﻿
+using Smart_X_system_API.Models;
+
+namespace Smart_X_system_API.Services
+{
+    public class CommandStreamService
+    {
+        private readonly object _sync = new();
+
+        private readonly SensorService _sensorService;
+        private readonly TelemetryService _telemetryService;
+
+        // Standard FIFO processing.
+        private readonly Queue<Telemetry> _telemetryQueue = new();
+
+        // Smaller priority values are processed first.
+        private readonly PriorityQueue<DeviceAlert, int>
+            _priorityAlerts = new();
+
+        // Most recent command is the first one available to undo.
+        private readonly Stack<CommandRecord> _undoStack = new();
+
+        // Fast device lookup.
+        private readonly Dictionary<string, Sensor> _devices =
+            new(StringComparer.OrdinalIgnoreCase);
+
+        // Simulated operational states.
+        private readonly Dictionary<string, string> _deviceStates =
+            new(StringComparer.OrdinalIgnoreCase);
+
+        // Timestamp-ordered telemetry history.
+        private readonly SortedDictionary<DateTime, List<Telemetry>>
+            _telemetryHistory = new();
+
+        // Prevent duplicate active alerts.
+        private readonly HashSet<string> _activeAlertKeys =
+            new(StringComparer.OrdinalIgnoreCase);
+
+        private readonly List<DeviceAlert> _alertHistory = new();
+        private readonly List<CommandRecord> _commandHistory = new();
+
+        public CommandStreamService(
+            SensorService sensorService,
+            TelemetryService telemetryService)
+        {
+            _sensorService = sensorService;
+            _telemetryService = telemetryService;
+
+            foreach (var sensor in _sensorService.GetAllSensors())
+            {
+                _devices[sensor.DeviceId] = sensor;
+                _deviceStates[sensor.DeviceId] = "Off";
+            }
+        }
+
+        public List<Sensor> GetDevices()
+        {
+            lock (_sync)
+            {
+                return _sensorService.GetAllSensors();
+            }
+        }
+
+        public List<Telemetry> GetTelemetryHistory()
+        {
+            lock (_sync)
+            {
+                return _telemetryHistory
+                    .SelectMany(entry => entry.Value)
+                    .OrderByDescending(item => item.RecordedAt)
+                    .ToList();
+            }
+        }
+
+        public List<DeviceAlert> GetAlerts()
+        {
+            lock (_sync)
+            {
+                return _alertHistory
+                    .OrderBy(alert =>
+                        alert.Severity == "Critical" ? 0 : 1)
+                    .ThenByDescending(alert => alert.RecordedAt)
+                    .ToList();
+            }
+        }
+
+        public List<CommandRecord> GetCommandHistory()
+        {
+            lock (_sync)
+            {
+                return _commandHistory
+                    .OrderByDescending(command => command.RecordedAt)
+                    .ToList();
+            }
+        }
+
+        public Dictionary<string, string> GetDeviceStates()
+        {
+            lock (_sync)
+            {
+                return new Dictionary<string, string>(
+                    _deviceStates,
+                    StringComparer.OrdinalIgnoreCase);
+            }
+        }
+
+        public Telemetry ProcessIncomingTelemetry(Telemetry incoming)
+        {
+            lock (_sync)
+            {
+                _telemetryQueue.Enqueue(incoming);
+
+                Telemetry? processed = null;
+
+                while (_telemetryQueue.Count > 0)
+                {
+                    var item = _telemetryQueue.Dequeue();
+
+                    processed = _telemetryService.AddTelemetry(item);
+
+                    // Keep timestamps unique as dictionary keys.
+                    var timestamp = processed.RecordedAt;
+
+                    while (_telemetryHistory.ContainsKey(timestamp))
+                    {
+                        timestamp = timestamp.AddTicks(1);
+                    }
+
+                    _telemetryHistory[timestamp] =
+                        new List<Telemetry> { processed };
+
+                    UpdateAlerts(processed);
+                }
+
+                return processed!;
+            }
+        }
+
+
+        private void UpdateAlerts(Telemetry telemetry)
+        {
+            var isDisconnected = !telemetry.IsConnected;
+            var isWarning = telemetry.Status == "Warning";
+
+            var keysToClear = new[]
+            {
+        $"{telemetry.DeviceId}:Critical",
+        $"{telemetry.DeviceId}:Warning"
+    };
+
+            if (!isDisconnected && !isWarning)
+            {
+                foreach (var alertKey in keysToClear)
+                {
+                    _activeAlertKeys.Remove(alertKey);
+                }
+
+                foreach (var historicalAlert in _alertHistory.Where(item =>
+                    item.DeviceId.Equals(
+                        telemetry.DeviceId,
+                        StringComparison.OrdinalIgnoreCase)))
+                {
+                    historicalAlert.IsActive = false;
+                }
+
+                return;
+            }
+
+            var severity = isDisconnected ? "Critical" : "Warning";
+            var activeAlertKey = $"{telemetry.DeviceId}:{severity}";
+
+            // Avoid creating duplicate active alerts.
+            if (!_activeAlertKeys.Add(activeAlertKey))
+            {
+                return;
+            }
+
+            var newAlert = new DeviceAlert
+            {
+                DeviceId = telemetry.DeviceId,
+                Severity = severity,
+                Message = isDisconnected
+                    ? $"Device {telemetry.DeviceId} is disconnected."
+                    : $"Device {telemetry.DeviceId} has abnormal vibration.",
+                RecordedAt = DateTime.UtcNow,
+                IsActive = true
+            };
+
+            // Lower numbers represent higher priority.
+            _priorityAlerts.Enqueue(
+                newAlert,
+                severity == "Critical" ? 0 : 1);
+
+            // Dequeue alerts in priority order.
+            while (_priorityAlerts.Count > 0)
+            {
+                var processedAlert = _priorityAlerts.Dequeue();
+                _alertHistory.Add(processedAlert);
+            }
+        }
+
+
+        public CommandRecord IssueCommand(CommandRequest request)
+        {
+            lock (_sync)
+            {
+                if (!_devices.ContainsKey(request.DeviceId))
+                {
+                    throw new KeyNotFoundException(
+                        $"Device {request.DeviceId} is not registered.");
+                }
+
+                var newState = request.Command switch
+                {
+                    "StartPump" => "On",
+                    "StopPump" => "Off",
+                    "TurnRelayOn" => "On",
+                    "TurnRelayOff" => "Off",
+                    "OpenValve" => "Open",
+                    "CloseValve" => "Closed",
+                    _ => throw new ArgumentException(
+                        "Unsupported command.")
+                };
+
+                var previousState =
+                    _deviceStates[request.DeviceId];
+
+                var record = new CommandRecord
+                {
+                    DeviceId = request.DeviceId,
+                    Command = request.Command,
+                    PreviousState = previousState,
+                    NewState = newState,
+                    RecordedAt = DateTime.UtcNow
+                };
+
+                _deviceStates[request.DeviceId] = newState;
+                _undoStack.Push(record);
+                _commandHistory.Add(record);
+
+                return record;
+            }
+        }
+
+        public CommandRecord UndoLastCommand()
+        {
+            lock (_sync)
+            {
+                if (_undoStack.Count == 0)
+                {
+                    throw new InvalidOperationException(
+                        "There are no commands available to undo.");
+                }
+
+                var record = _undoStack.Pop();
+
+                _deviceStates[record.DeviceId] =
+                    record.PreviousState;
+
+                record.IsUndone = true;
+
+                return record;
+            }
+        }
+    }
+}
