@@ -1,93 +1,233 @@
-﻿@{
+﻿@model Smart_X_system.Models.CommandStreamViewModel
+
+@{
     ViewData["Title"] = "Real-Time Command Stream";
 }
 
 <div class="container py-4">
-    <div class="mb-4">
-        <span class="text-uppercase text-secondary small">
-            WASHIQ IOT ECOSYSTEM
-        </span>
+    <h1>Real-Time Command Stream &amp; History</h1>
+    <p class="text-secondary">
+        Monitor devices, review alerts and issue simulated commands.
+    </p>
 
-        <h1 class="mt-2">Real-Time Command Stream &amp; History</h1>
+    @if (TempData["Message"] is string message)
+    {
+        <div class="alert alert-info">@message</div>
+    }
 
-        <p class="text-secondary">
-            Monitor sensor activity, review alerts and manage simulated
-            device commands from one dashboard.
-        </p>
-    </div>
-
-    <div class="alert alert-info" role="status">
-        <strong>Command Stream module:</strong>
-        The interface is ready for API integration.
-        Live telemetry and command processing will be connected next.
-    </div>
+    @if (Model.Message is not null)
+    {
+        <div class="alert alert-warning">@Model.Message</div>
+    }
 
     <div class="row g-3 mb-4">
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Registered Devices</h2>
-                    <p class="mb-0">
-                        Device information will load from the API.
-                    </p>
+            <div class="card card-body h-100">
+                <h2 class="h6">Registered devices</h2>
+                <div class="display-6">@Model.Devices.Count</div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card card-body h-100">
+                <h2 class="h6">Active alerts</h2>
+                <div class="display-6">
+                    @Model.Alerts.Count(a => a.IsActive)
                 </div>
             </div>
         </div>
-
         <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Active Alerts</h2>
-                    <p class="mb-0">
-                        Priority alert monitoring will be implemented next.
-                    </p>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-4">
-            <div class="card h-100 shadow-sm">
-                <div class="card-body">
-                    <h2 class="h6 text-secondary">Command History</h2>
-                    <p class="mb-0">
-                        Command history and undo will be implemented next.
-                    </p>
-                </div>
+            <div class="card card-body h-100">
+                <h2 class="h6">Recorded commands</h2>
+                <div class="display-6">@Model.Commands.Count</div>
             </div>
         </div>
     </div>
 
-    <div class="card shadow-sm mb-4">
+    <div class="card mb-4">
         <div class="card-header">
-            <h2 class="h5 mb-0">Device Commands</h2>
+            <h2 class="h5 mb-0">Registered devices</h2>
         </div>
-
-        <div class="card-body">
-            <p class="text-secondary">
-                Manual override controls will be connected to the API
-                after the command-processing service is implemented.
-            </p>
-
-            <button class="btn btn-secondary" disabled>
-                Send Command
-            </button>
-
-            <button class="btn btn-outline-secondary ms-2" disabled>
-                Undo Last Command
-            </button>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Device ID</th>
+                        <th>Category</th>
+                        <th>Connection</th>
+                        <th>Simulated state</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var device in Model.Devices)
+                    {
+                        <tr>
+                            <td>@device.Name</td>
+                            <td>@device.DeviceId</td>
+                            <td>@device.Category</td>
+                            <td>@(device.IsConnected ? "Connected" : "Disconnected")</td>
+                            <td>
+                                @(Model.DeviceStates.TryGetValue(
+                                    device.DeviceId, out var state)
+                                    ? state : "Unknown")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <div class="card shadow-sm">
+    <div class="card mb-4">
         <div class="card-header">
-            <h2 class="h5 mb-0">Recent Telemetry and Alerts</h2>
+            <h2 class="h5 mb-0">Manual override</h2>
         </div>
-
         <div class="card-body">
-            <p class="text-secondary mb-0">
-                Telemetry history, device filtering and prioritised
-                alerts will appear here.
+            <form asp-action="SendCommand" method="post"
+                  class="row g-3 align-items-end">
+                @Html.AntiForgeryToken()
+
+                <div class="col-md-5">
+                    <label class="form-label" for="deviceId">Device</label>
+                    <select class="form-select" id="deviceId"
+                            name="deviceId" required>
+                        <option value="">Select a device</option>
+                        @foreach (var device in Model.Devices)
+                        {
+                            <option value="@device.DeviceId">
+                                @device.Name (@device.DeviceId)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="command">Command</label>
+                    <select class="form-select" id="command"
+                            name="command" required>
+                        <option value="StartPump">Start pump</option>
+                        <option value="StopPump">Stop pump</option>
+                        <option value="TurnRelayOn">Turn relay on</option>
+                        <option value="TurnRelayOff">Turn relay off</option>
+                        <option value="OpenValve">Open valve</option>
+                        <option value="CloseValve">Close valve</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <button class="btn btn-primary w-100" type="submit">
+                        Send command
+                    </button>
+                </div>
+            </form>
+
+            <form asp-action="UndoCommand" method="post" class="mt-3">
+                @Html.AntiForgeryToken()
+                <button class="btn btn-outline-secondary" type="submit">
+                    Undo last command
+                </button>
+            </form>
+
+            <p class="text-secondary small mt-3 mb-0">
+                Commands update simulated states; no physical hardware
+                is controlled.
             </p>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Alerts</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Severity</th>
+                        <th>Message</th>
+                        <th>Time (UTC)</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var alert in Model.Alerts)
+                    {
+                        <tr>
+                            <td>@alert.DeviceId</td>
+                            <td>@alert.Severity</td>
+                            <td>@alert.Message</td>
+                            <td>@alert.RecordedAt.ToString("u")</td>
+                            <td>@(alert.IsActive ? "Active" : "Cleared")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Recent telemetry</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Temperature</th>
+                        <th>Water level</th>
+                        <th>Vibration</th>
+                        <th>Status</th>
+                        <th>Recorded at (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.TelemetryHistory.Take(20))
+                    {
+                        <tr>
+                            <td>@item.DeviceId</td>
+                            <td>@item.Temperature</td>
+                            <td>@item.WaterLevel</td>
+                            <td>@item.Vibration</td>
+                            <td>@item.Status</td>
+                            <td>@item.RecordedAt.ToString("u")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h2 class="h5 mb-0">Command history</h2>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <th>Device</th>
+                        <th>Command</th>
+                        <th>Previous state</th>
+                        <th>New state</th>
+                        <th>Undone</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Commands)
+                    {
+                        <tr>
+                            <td>@item.DeviceId</td>
+                            <td>@item.Command</td>
+                            <td>@item.PreviousState</td>
+                            <td>@item.NewState</td>
+                            <td>@(item.IsUndone ? "Yes" : "No")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
         </div>
     </div>
 </div>
+
