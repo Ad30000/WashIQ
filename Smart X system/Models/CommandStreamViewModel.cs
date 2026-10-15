@@ -1,4 +1,5 @@
-﻿using Smart_X_system.DTOs;
+﻿
+using Smart_X_system.DTOs;
 
 namespace Smart_X_system.Models
 {
@@ -14,13 +15,18 @@ namespace Smart_X_system.Models
 
         public List<CommandRecordDto> Commands { get; set; } = new();
 
+        // Search and filter inputs.
+        public string? SearchTerm { get; set; }
+
         public string? SelectedDeviceId { get; set; }
 
         public string? SelectedCategory { get; set; }
 
         public string? SelectedAlertState { get; set; }
 
+        // Populated from the registered devices.
+        public List<string> Categories { get; set; } = new();
+
         public string? Message { get; set; }
     }
 }
-

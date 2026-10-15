@@ -43,10 +43,87 @@
         </div>
     </div>
 
+    
     <div class="card mb-4">
         <div class="card-header">
-            <h2 class="h5 mb-0">Registered devices</h2>
+            <h2 class="h5 mb-0">Search and filter devices</h2>
         </div>
+
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-4">
+                    <label for="searchTerm" class="form-label">
+                        Search by name or device ID
+                    </label>
+                    <input type="text"
+                           class="form-control"
+                           id="searchTerm"
+                           name="searchTerm"
+                           value="@Model.SearchTerm"
+                           placeholder="e.g. ESP32-001" />
+                </div>
+
+                <div class="col-md-3">
+                    <label for="selectedCategory" class="form-label">
+                        Category
+                    </label>
+                    <select class="form-select"
+                            id="selectedCategory"
+                            name="selectedCategory">
+                        <option value="All">All categories</option>
+                        @foreach (var category in Model.Categories)
+                        {
+                            <option value="@category"
+                                    selected="@(Model.SelectedCategory == category)">
+                                @category
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label for="selectedAlertState" class="form-label">
+                        Alert status
+                    </label>
+                    <select class="form-select"
+                            id="selectedAlertState"
+                            name="selectedAlertState">
+                        <option value="All"
+                                selected="@(string.IsNullOrEmpty(Model.SelectedAlertState)
+                                                            || Model.SelectedAlertState == "All")">
+                            All devices
+                        </option>
+                        <option value="Active"
+                                selected="@(Model.SelectedAlertState == "Active")">
+                            Active alerts
+                        </option>
+                        <option value="NoActive"
+                                selected="@(Model.SelectedAlertState == "NoActive")">
+                            No active alerts
+                        </option>
+                    </select>
+                </div>
+
+                <div class="col-md-2 d-flex align-items-end gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        Search
+                    </button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Registered devices</h2>
+            <span class="badge bg-secondary">
+                @Model.Devices.Count result(s)
+            </span>
+        </div>
+
         <div class="table-responsive">
             <table class="table table-striped mb-0">
                 <thead>
@@ -59,17 +136,30 @@
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach (var device in Model.Devices)
+                    @if (Model.Devices.Any())
+                    {
+                        @foreach (var device in Model.Devices)
+                        {
+                            <tr>
+                                <td>@device.Name</td>
+                                <td>@device.DeviceId</td>
+                                <td>@device.Category</td>
+                                <td>
+                                    @(device.IsConnected ? "Connected" : "Disconnected")
+                                </td>
+                                <td>
+                                    @(Model.DeviceStates.TryGetValue(
+                                        device.DeviceId, out var state)
+                                        ? state : "Unknown")
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
                     {
                         <tr>
-                            <td>@device.Name</td>
-                            <td>@device.DeviceId</td>
-                            <td>@device.Category</td>
-                            <td>@(device.IsConnected ? "Connected" : "Disconnected")</td>
-                            <td>
-                                @(Model.DeviceStates.TryGetValue(
-                                    device.DeviceId, out var state)
-                                    ? state : "Unknown")
+                            <td colspan="5" class="text-center text-secondary py-4">
+                                No devices match your search or filters.
                             </td>
                         </tr>
                     }
@@ -77,6 +167,7 @@
             </table>
         </div>
     </div>
+
 
     <div class="card mb-4">
         <div class="card-header">

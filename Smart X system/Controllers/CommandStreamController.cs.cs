@@ -14,9 +14,18 @@ namespace Smart_X_system.Controllers
             _api = api;
         }
 
-        public async Task<IActionResult> Index()
+
+        public async Task<IActionResult> Index(
+            string? searchTerm,
+            string? selectedCategory,
+            string? selectedAlertState)
         {
-            var model = new CommandStreamViewModel();
+            var model = new CommandStreamViewModel
+            {
+                SearchTerm = searchTerm,
+                SelectedCategory = selectedCategory,
+                SelectedAlertState = selectedAlertState
+            };
 
             try
             {
@@ -25,6 +34,69 @@ namespace Smart_X_system.Controllers
                 model.TelemetryHistory = await _api.GetHistoryAsync();
                 model.Alerts = await _api.GetAlertsAsync();
                 model.Commands = await _api.GetCommandsAsync();
+
+                // Build category options from the actual device data.
+                model.Categories = model.Devices
+                    .Where(device => !string.IsNullOrWhiteSpace(device.Category))
+                    .Select(device => device.Category)
+                    .Distinct(StringComparer.OrdinalIgnoreCase)
+                    .OrderBy(category => category)
+                    .ToList();
+
+                // Search by device name or ID.
+                if (!string.IsNullOrWhiteSpace(searchTerm))
+                {
+                    model.Devices = model.Devices
+                        .Where(device =>
+                            (device.Name?.Contains(
+                                searchTerm,
+                                StringComparison.OrdinalIgnoreCase) ?? false)
+                            ||
+                            (device.DeviceId?.Contains(
+                                searchTerm,
+                                StringComparison.OrdinalIgnoreCase) ?? false))
+                        .ToList();
+                }
+
+                // Filter by category.
+                if (!string.IsNullOrWhiteSpace(selectedCategory)
+                    && !selectedCategory.Equals(
+                        "All",
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    model.Devices = model.Devices
+                        .Where(device => string.Equals(
+                            device.Category,
+                            selectedCategory,
+                            StringComparison.OrdinalIgnoreCase))
+                        .ToList();
+                }
+
+                // Determine which devices have active alerts.
+                var activeDeviceIds = model.Alerts
+                    .Where(alert => alert.IsActive)
+                    .Select(alert => alert.DeviceId)
+                    .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                // Filter by alert state.
+                if (string.Equals(
+                    selectedAlertState,
+                    "Active",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    model.Devices = model.Devices
+                        .Where(device => activeDeviceIds.Contains(device.DeviceId))
+                        .ToList();
+                }
+                else if (string.Equals(
+                    selectedAlertState,
+                    "NoActive",
+                    StringComparison.OrdinalIgnoreCase))
+                {
+                    model.Devices = model.Devices
+                        .Where(device => !activeDeviceIds.Contains(device.DeviceId))
+                        .ToList();
+                }
             }
             catch (HttpRequestException)
             {
@@ -34,6 +106,7 @@ namespace Smart_X_system.Controllers
 
             return View(model);
         }
+
 
         [HttpPost]
         [ValidateAntiForgeryToken]
