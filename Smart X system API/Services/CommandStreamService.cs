@@ -39,6 +39,10 @@ namespace Smart_X_system_API.Services
         private readonly List<DeviceAlert> _alertHistory = new();
         private readonly List<CommandRecord> _commandHistory = new();
 
+        private readonly List<string> _telemetryProcessingOrder = new();
+
+        private readonly List<string> _alertProcessingOrder = new();
+
         public CommandStreamService(
             SensorService sensorService,
             TelemetryService telemetryService)
@@ -118,6 +122,11 @@ namespace Smart_X_system_API.Services
 
                     processed = _telemetryService.AddTelemetry(item);
 
+
+                    _telemetryProcessingOrder.Add(
+                        $"{processed.Id}: {processed.DeviceId}");
+
+
                     // Keep timestamps unique as dictionary keys.
                     var timestamp = processed.RecordedAt;
 
@@ -138,6 +147,78 @@ namespace Smart_X_system_API.Services
                 return processed!;
             }
         }
+
+
+        public List<Telemetry> ProcessIncomingTelemetryBatch(
+            IEnumerable<Telemetry> incomingItems)
+        {
+            lock (_sync)
+            {
+                var items = incomingItems.ToList();
+
+                if (items.Count == 0)
+                {
+                    return new List<Telemetry>();
+                }
+
+                foreach (var item in items)
+                {
+                    _telemetryQueue.Enqueue(item);
+                }
+
+                var processedItems = new List<Telemetry>();
+
+                // Process all telemetry in FIFO order before processing alerts.
+                while (_telemetryQueue.Count > 0)
+                {
+                    var item = _telemetryQueue.Dequeue();
+
+                    var processed = _telemetryService.AddTelemetry(item);
+                    processedItems.Add(processed);
+
+
+                    _telemetryProcessingOrder.Add(
+                        $"{processed.Id}: {processed.DeviceId}");
+
+
+                    var timestamp = processed.RecordedAt;
+
+                    while (_telemetryHistory.ContainsKey(timestamp))
+                    {
+                        timestamp = timestamp.AddTicks(1);
+                    }
+
+                    _telemetryHistory[timestamp] =
+                        new List<Telemetry> { processed };
+
+                    UpdateAlerts(processed);
+                }
+
+                // Multiple alerts can now compete for priority.
+                ProcessPendingAlerts();
+
+                return processedItems;
+            }
+        }
+
+        public List<string> GetAlertProcessingOrder()
+        {
+            lock (_sync)
+            {
+                return _alertProcessingOrder.ToList();
+            }
+        }
+
+
+        public List<string> GetTelemetryProcessingOrder()
+        {
+            lock (_sync)
+            {
+                return _telemetryProcessingOrder.ToList();
+            }
+        }
+
+
 
         private void UpdateAlerts(Telemetry telemetry)
         {
@@ -198,11 +279,14 @@ namespace Smart_X_system_API.Services
 
         private void ProcessPendingAlerts()
         {
-            // Lower priority numbers are processed first.
             while (_priorityAlerts.Count > 0)
             {
                 var processedAlert = _priorityAlerts.Dequeue();
+
                 _alertHistory.Add(processedAlert);
+
+                _alertProcessingOrder.Add(
+                    $"{processedAlert.Severity}: {processedAlert.DeviceId}");
             }
         }
 

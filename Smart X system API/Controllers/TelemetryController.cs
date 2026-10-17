@@ -172,6 +172,55 @@ namespace Smart_X_system_API.Controllers
                 processedTelemetry = processedTelemetry
             });
         }
+
+
+        // POST: /api/telemetry/command-stream-batch
+        [HttpPost("command-stream-batch")]
+        public IActionResult ReceiveTelemetryBatch(
+            [FromBody] List<Telemetry> telemetryItems)
+        {
+            if (telemetryItems == null || telemetryItems.Count == 0)
+            {
+                return BadRequest(new
+                {
+                    message = "At least one telemetry record is required."
+                });
+            }
+
+            if (telemetryItems.Any(item =>
+                string.IsNullOrWhiteSpace(item.DeviceId)))
+            {
+                return BadRequest(new
+                {
+                    message = "Every telemetry record must have a device ID."
+                });
+            }
+
+            try
+            {
+                var processedTelemetry =
+                    _commandStreamService
+                        .ProcessIncomingTelemetryBatch(telemetryItems);
+
+                return Ok(new
+                {
+                    message = "Telemetry batch processed successfully.",
+                    processedCount = processedTelemetry.Count,
+                    processedTelemetry = processedTelemetry,
+                    alerts = _commandStreamService.GetAlerts(),
+                    alertProcessingOrder =
+                    _commandStreamService.GetAlertProcessingOrder()
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
+            }
+        }
+
     }
 }
 
