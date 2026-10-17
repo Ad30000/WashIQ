@@ -132,10 +132,12 @@ namespace Smart_X_system_API.Services
                     UpdateAlerts(processed);
                 }
 
+                // Process queued alerts after telemetry processing.
+                ProcessPendingAlerts();
+
                 return processed!;
             }
         }
-
 
         private void UpdateAlerts(Telemetry telemetry)
         {
@@ -144,10 +146,11 @@ namespace Smart_X_system_API.Services
 
             var keysToClear = new[]
             {
-        $"{telemetry.DeviceId}:Critical",
-        $"{telemetry.DeviceId}:Warning"
-    };
+                $"{telemetry.DeviceId}:Critical",
+                $"{telemetry.DeviceId}:Warning"
+            };
 
+            // Clear active alerts when the device recovers.
             if (!isDisconnected && !isWarning)
             {
                 foreach (var alertKey in keysToClear)
@@ -158,7 +161,8 @@ namespace Smart_X_system_API.Services
                 foreach (var historicalAlert in _alertHistory.Where(item =>
                     item.DeviceId.Equals(
                         telemetry.DeviceId,
-                        StringComparison.OrdinalIgnoreCase)))
+                        StringComparison.OrdinalIgnoreCase)
+                    && item.IsActive))
                 {
                     historicalAlert.IsActive = false;
                 }
@@ -190,15 +194,17 @@ namespace Smart_X_system_API.Services
             _priorityAlerts.Enqueue(
                 newAlert,
                 severity == "Critical" ? 0 : 1);
+        }
 
-            // Dequeue alerts in priority order.
+        private void ProcessPendingAlerts()
+        {
+            // Lower priority numbers are processed first.
             while (_priorityAlerts.Count > 0)
             {
                 var processedAlert = _priorityAlerts.Dequeue();
                 _alertHistory.Add(processedAlert);
             }
         }
-
 
         public CommandRecord IssueCommand(CommandRequest request)
         {
