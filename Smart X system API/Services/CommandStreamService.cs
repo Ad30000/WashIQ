@@ -90,6 +90,81 @@ namespace Smart_X_system_API.Services
             }
         }
 
+
+        public List<AutomatedInsight> GetAutomatedInsights()
+        {
+            lock (_sync)
+            {
+                var insights = new List<AutomatedInsight>();
+
+                // Suggest action for devices with active critical alerts.
+                foreach (var alert in _alertHistory.Where(alert =>
+                    alert.IsActive &&
+                    alert.Severity == "Critical"))
+                {
+                    insights.Add(new AutomatedInsight
+                    {
+                        DeviceId = alert.DeviceId,
+                        Title = "Device disconnected",
+                        Message = alert.Message,
+                        Severity = "Critical",
+                        RecommendedAction =
+                            "Check the device's power supply and network connection.",
+                        Reason =
+                            "The device currently has an active critical alert."
+                    });
+                }
+
+                // Analyse recent telemetry for repeated high vibration.
+                var recentTelemetry = _telemetryHistory
+                    .Reverse()
+                    .SelectMany(entry => entry.Value)
+                    .Take(100)
+                    .ToList();
+
+                var repeatedVibrationDevices = recentTelemetry
+                    .Where(telemetry =>
+                        telemetry.IsConnected &&
+                        telemetry.Vibration.HasValue &&
+                        telemetry.Vibration.Value >= 4.0)
+                    .GroupBy(telemetry => telemetry.DeviceId)
+                    .Where(group => group.Count() >= 2);
+
+                foreach (var deviceGroup in repeatedVibrationDevices)
+                {
+                    // Avoid duplicating an insight already generated
+                    // for a device with a critical alert.
+                    if (insights.Any(insight =>
+                        insight.DeviceId.Equals(
+                            deviceGroup.Key,
+                            StringComparison.OrdinalIgnoreCase) &&
+                        insight.Severity == "Critical"))
+                    {
+                        continue;
+                    }
+
+                    insights.Add(new AutomatedInsight
+                    {
+                        DeviceId = deviceGroup.Key,
+                        Title = "Repeated high vibration",
+                        Message =
+                            $"Device {deviceGroup.Key} has reported " +
+                            $"{deviceGroup.Count()} high-vibration readings " +
+                            "in the recent telemetry history.",
+                        Severity = "Warning",
+                        RecommendedAction =
+                            "Inspect the machine's balance, mounting and vibration source.",
+                        Reason =
+                            "At least two connected-device readings had vibration " +
+                            "values of 4.0 or higher."
+                    });
+                }
+
+                return insights;
+            }
+        }
+
+
         public List<CommandRecord> GetCommandHistory()
         {
             lock (_sync)
