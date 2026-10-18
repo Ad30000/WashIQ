@@ -45,6 +45,16 @@ namespace Smart_X_system_API.Controllers
             return Ok(_service.GetCommandHistory());
         }
 
+
+        [HttpGet("insights")]
+        public IActionResult GetAutomatedInsights()
+        {
+            var insights = _service.GetAutomatedInsights();
+
+            return Ok(insights);
+        }
+
+
         [HttpPost("commands")]
         public IActionResult IssueCommand(CommandRequest request)
         {
