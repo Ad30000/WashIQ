@@ -160,6 +160,46 @@ namespace Smart_X_system_API.Services
                     });
                 }
 
+
+                // Analyse command history for repeated commands.
+                var repeatedCommandPatterns = _commandHistory
+                    .GroupBy(command => new
+                    {
+                        command.DeviceId,
+                        command.Command
+                    })
+                    .Where(group => group.Count() >= 3);
+
+                foreach (var commandGroup in repeatedCommandPatterns)
+                {
+                    // Avoid adding the same command-pattern insight twice.
+                    if (insights.Any(insight =>
+                        insight.DeviceId.Equals(
+                            commandGroup.Key.DeviceId,
+                            StringComparison.OrdinalIgnoreCase) &&
+                        insight.Title == "Repeated command pattern"))
+                    {
+                        continue;
+                    }
+
+                    insights.Add(new AutomatedInsight
+                    {
+                        DeviceId = commandGroup.Key.DeviceId,
+                        Title = "Repeated command pattern",
+                        Message =
+                            $"Command {commandGroup.Key.Command} has been " +
+                            $"issued {commandGroup.Count()} times to this device.",
+                        Severity = "Info",
+                        RecommendedAction =
+                            "Review the device state and command history to " +
+                            "confirm that repeated commands are intentional.",
+                        Reason =
+                            "Historical command records contain at least three " +
+                            "instances of the same command for this device."
+                    });
+                }
+
+
                 return insights;
             }
         }
