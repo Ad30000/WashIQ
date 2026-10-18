@@ -66,5 +66,12 @@ namespace Smart_X_system.Services
             return await response.Content
                 .ReadFromJsonAsync<CommandRecordDto>();
         }
+
+        public async Task<List<AutomatedInsight>> GetAutomatedInsightsAsync()
+        {
+            return await _httpClient.GetFromJsonAsync<List<AutomatedInsight>>(
+                "api/commandstream/insights") ?? new();
+        }
+
     }
 }

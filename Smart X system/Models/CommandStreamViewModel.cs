@@ -15,6 +15,8 @@ namespace Smart_X_system.Models
 
         public List<CommandRecordDto> Commands { get; set; } = new();
 
+        public List<AutomatedInsight> AutomatedInsights { get; set; } = new();
+
         // Search and filter inputs.
         public string? SearchTerm { get; set; }
 

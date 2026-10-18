@@ -34,6 +34,7 @@ namespace Smart_X_system.Controllers
                 model.TelemetryHistory = await _api.GetHistoryAsync();
                 model.Alerts = await _api.GetAlertsAsync();
                 model.Commands = await _api.GetCommandsAsync();
+                model.AutomatedInsights = await _api.GetAutomatedInsightsAsync();
 
                 // Build category options from the actual device data.
                 model.Categories = model.Devices

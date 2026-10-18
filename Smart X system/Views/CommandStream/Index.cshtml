@@ -169,6 +169,76 @@
     </div>
 
 
+    
+    <!-- Automated Insights -->
+    <div class="card mb-4">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h5 mb-0">Automated Insights</h2>
+            <span class="badge bg-secondary">
+                @Model.AutomatedInsights.Count insight(s)
+            </span>
+        </div>
+
+        <div class="card-body">
+            @if (Model.AutomatedInsights.Any())
+            {
+                <div class="row g-3">
+                    @foreach (var insight in Model.AutomatedInsights)
+                    {
+                        var severityClass = insight.Severity switch
+                        {
+                            "Critical" => "danger",
+                            "Warning" => "warning",
+                            _ => "info"
+                        };
+
+                        <div class="col-md-6">
+                            <div class="card h-100 border-@severityClass">
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                        <h3 class="h6">@insight.Title</h3>
+                                        <span class="badge bg-@severityClass">
+                                            @insight.Severity
+                                        </span>
+                                    </div>
+
+                                    <p>@insight.Message</p>
+
+                                    <p>
+                                        <strong>Device:</strong>
+                                        @insight.DeviceId
+                                    </p>
+
+                                    <p>
+                                        <strong>Recommended action:</strong>
+                                        @insight.RecommendedAction
+                                    </p>
+
+                                    <p class="text-secondary small mb-0">
+                                        <strong>Reason:</strong>
+                                        @insight.Reason
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-secondary">
+                    <p class="mb-1">No automated insights at the moment.</p>
+                    <small>
+                        Insights will appear when devices report repeated
+                        high vibration or have active critical alerts.
+                    </small>
+                </div>
+            }
+        </div>
+    </div>
+
+
+
     <div class="card mb-4">
         <div class="card-header">
             <h2 class="h5 mb-0">Manual override</h2>
