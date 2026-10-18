@@ -161,6 +161,7 @@ namespace Smart_X_system_API.Services
                 }
 
 
+
                 // Analyse command history for repeated commands.
                 var repeatedCommandPatterns = _commandHistory
                     .GroupBy(command => new
@@ -172,12 +173,17 @@ namespace Smart_X_system_API.Services
 
                 foreach (var commandGroup in repeatedCommandPatterns)
                 {
-                    // Avoid adding the same command-pattern insight twice.
-                    if (insights.Any(insight =>
+                    // Identify the specific device and command pattern.
+                    bool insightAlreadyExists = insights.Any(insight =>
                         insight.DeviceId.Equals(
                             commandGroup.Key.DeviceId,
                             StringComparison.OrdinalIgnoreCase) &&
-                        insight.Title == "Repeated command pattern"))
+                        insight.Title == "Repeated command pattern" &&
+                        insight.Message.Contains(
+                            commandGroup.Key.Command,
+                            StringComparison.OrdinalIgnoreCase));
+
+                    if (insightAlreadyExists)
                     {
                         continue;
                     }
@@ -198,6 +204,7 @@ namespace Smart_X_system_API.Services
                             "instances of the same command for this device."
                     });
                 }
+
 
 
                 return insights;
