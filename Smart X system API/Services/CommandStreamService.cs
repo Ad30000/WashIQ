@@ -65,16 +65,18 @@ namespace Smart_X_system_API.Services
             }
         }
 
+
         public List<Telemetry> GetTelemetryHistory()
         {
             lock (_sync)
             {
                 return _telemetryHistory
+                    .Reverse()
                     .SelectMany(entry => entry.Value)
-                    .OrderByDescending(item => item.RecordedAt)
                     .ToList();
             }
         }
+
 
         public List<DeviceAlert> GetAlerts()
         {
