@@ -206,6 +206,66 @@ namespace Smart_X_system_API.Services
                 }
 
 
+                // Detect commands repeated rapidly within 60 seconds.
+                var rapidCommandPatterns = _commandHistory
+                    .Where(command => !command.IsUndone)
+                    .GroupBy(command => new
+                    {
+                        command.DeviceId,
+                        command.Command
+                    });
+
+                foreach (var commandGroup in rapidCommandPatterns)
+                {
+                    var orderedCommands = commandGroup
+                        .OrderBy(command => command.RecordedAt)
+                        .ToList();
+
+                    for (int i = 0; i <= orderedCommands.Count - 3; i++)
+                    {
+                        var windowStart = orderedCommands[i].RecordedAt;
+                        var windowEnd = orderedCommands[i + 2].RecordedAt;
+
+                        if ((windowEnd - windowStart).TotalSeconds > 60)
+                        {
+                            continue;
+                        }
+
+                        bool insightAlreadyExists = insights.Any(insight =>
+                            insight.DeviceId.Equals(
+                                commandGroup.Key.DeviceId,
+                                StringComparison.OrdinalIgnoreCase) &&
+                            insight.Title == "Rapid repeated command pattern" &&
+                            insight.Message.Contains(
+                                commandGroup.Key.Command,
+                                StringComparison.OrdinalIgnoreCase));
+
+                        if (!insightAlreadyExists)
+                        {
+                            insights.Add(new AutomatedInsight
+                            {
+                                DeviceId = commandGroup.Key.DeviceId,
+                                Title = "Rapid repeated command pattern",
+                                Message =
+                                    $"Command {commandGroup.Key.Command} was issued " +
+                                    "at least 3 times within 60 seconds.",
+                                Severity = "Warning",
+                                RecommendedAction =
+                                    "Review the recent command history and device state " +
+                                    "to determine whether these rapid commands were intentional.",
+                                Reason =
+                                    "At least three non-undone commands of the same type " +
+                                    "were recorded within a 60-second window."
+                            });
+                        }
+
+                        // One rapid-pattern insight per device and command type.
+                        break;
+                    }
+                }
+
+
+
 
                 return insights;
             }
