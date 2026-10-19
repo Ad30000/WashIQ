@@ -3,6 +3,7 @@ using Smart_X_system.DTOs;
 
 namespace Smart_X_system.Models
 {
+    // Microsoft,(n.d)
     public class CommandStreamViewModel
     {
         public List<Sensor> Devices { get; set; } = new();
@@ -32,3 +33,9 @@ namespace Smart_X_system.Models
         public string? Message { get; set; }
     }
 }
+
+//Title: C# classes
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes 

@@ -1,6 +1,8 @@
 ﻿
 namespace Smart_X_system_API.Models
 {
+
+    // Microsoft,(n.d)
     public class DeviceAlert
     {
         public string DeviceId { get; set; } = string.Empty;
@@ -15,3 +17,8 @@ namespace Smart_X_system_API.Models
     }
 }
 
+//Title: C# classes
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes 

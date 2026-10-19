@@ -1,6 +1,7 @@
 ﻿
 namespace Smart_X_system.Models
 {
+    // Microsoft,(n.d)
     public class AutomatedInsight
     {
         public string DeviceId { get; set; } = string.Empty;
@@ -11,3 +12,9 @@ namespace Smart_X_system.Models
         public string Reason { get; set; } = string.Empty;
     }
 }
+
+//Title: C# classes
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes 

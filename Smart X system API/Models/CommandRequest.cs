@@ -3,6 +3,8 @@ using System.ComponentModel.DataAnnotations;
 
 namespace Smart_X_system_API.Models
 {
+
+    // Microsoft,(n.d)
     public class CommandRequest
     {
         [Required]
@@ -12,3 +14,10 @@ namespace Smart_X_system_API.Models
         public string Command { get; set; } = string.Empty;
     }
 }
+
+
+//Title: C# classes
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes 

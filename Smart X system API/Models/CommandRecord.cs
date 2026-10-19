@@ -1,6 +1,8 @@
 ﻿
 namespace Smart_X_system_API.Models
 {
+
+    // Microsoft,(n.d)
     public class CommandRecord
     {
         public string DeviceId { get; set; } = string.Empty;
@@ -16,3 +18,9 @@ namespace Smart_X_system_API.Models
         public bool IsUndone { get; set; }
     }
 }
+
+//Title: C# classes
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/types/classes 
