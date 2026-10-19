@@ -10,39 +10,53 @@ namespace Smart_X_system_API.Services
         private readonly SensorService _sensorService;
         private readonly TelemetryService _telemetryService;
 
+        // Microsoft,(n.d)
         // Standard FIFO processing.
         private readonly Queue<Telemetry> _telemetryQueue = new();
 
+        // Microsoft,(n.d)
         // Smaller priority values are processed first.
         private readonly PriorityQueue<DeviceAlert, int>
             _priorityAlerts = new();
 
+        // Microsoft,(n.d)
         // Most recent command is the first one available to undo.
         private readonly Stack<CommandRecord> _undoStack = new();
 
+        // Microsoft,(n.d)
         // Fast device lookup.
         private readonly Dictionary<string, Sensor> _devices =
             new(StringComparer.OrdinalIgnoreCase);
 
+        // Microsoft,(n.d)
         // Simulated operational states.
         private readonly Dictionary<string, string> _deviceStates =
             new(StringComparer.OrdinalIgnoreCase);
 
+        // Microsoft,(n.d)
         // Timestamp-ordered telemetry history.
         private readonly SortedDictionary<DateTime, List<Telemetry>>
             _telemetryHistory = new();
 
+        // Microsoft,(n.d)
         // Prevent duplicate active alerts.
         private readonly HashSet<string> _activeAlertKeys =
             new(StringComparer.OrdinalIgnoreCase);
 
+        // Microsoft,(n.d)
         private readonly List<DeviceAlert> _alertHistory = new();
+
+        // Microsoft,(n.d)
         private readonly List<CommandRecord> _commandHistory = new();
 
+
+        // Microsoft,(n.d)
         private readonly List<string> _telemetryProcessingOrder = new();
 
+        // Microsoft,(n.d)
         private readonly List<string> _alertProcessingOrder = new();
 
+        // Microsoft,(n.d)
         public CommandStreamService(
             SensorService sensorService,
             TelemetryService telemetryService)
@@ -65,7 +79,7 @@ namespace Smart_X_system_API.Services
             }
         }
 
-
+        // Microsoft,(n.d)
         public List<Telemetry> GetTelemetryHistory()
         {
             lock (_sync)
@@ -77,7 +91,7 @@ namespace Smart_X_system_API.Services
             }
         }
 
-
+        // Microsoft,(n.d)
         public List<DeviceAlert> GetAlerts()
         {
             lock (_sync)
@@ -91,6 +105,7 @@ namespace Smart_X_system_API.Services
         }
 
 
+        // Microsoft,(n.d)
         public List<AutomatedInsight> GetAutomatedInsights()
         {
             lock (_sync)
@@ -282,6 +297,7 @@ namespace Smart_X_system_API.Services
             }
         }
 
+        // Microsoft,(n.d)
         public Dictionary<string, string> GetDeviceStates()
         {
             lock (_sync)
@@ -538,3 +554,67 @@ namespace Smart_X_system_API.Services
         }
     }
 }
+
+//Title: Queue<T> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.queue-1
+
+
+//Title: PriorityQueue<TElement,TPriority> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.priorityqueue-2
+
+
+//Title:  Stack<T> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.stack-1 
+
+
+//Title:  Dictionary<TKey,TValue> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.dictionary-2
+
+
+//Title:  HashSet<T> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.hashset-1
+
+
+//Title:  SortedDictionary<TKey,TValue> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.sorteddictionary-2
+
+
+//Title: Create web APIs with ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/web-api/ 
+
+
+
+//Title:  Stack<T> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.stack-1 
+
+
+
+//Title:  LINQ (Language Integrated Query)
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/linq/

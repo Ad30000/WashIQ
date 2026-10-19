@@ -44,6 +44,7 @@ namespace Smart_X_system.Controllers
                     .OrderBy(category => category)
                     .ToList();
 
+                // Microsoft,(n.d)
                 // Search by device name or ID.
                 if (!string.IsNullOrWhiteSpace(searchTerm))
                 {
@@ -108,7 +109,7 @@ namespace Smart_X_system.Controllers
             return View(model);
         }
 
-
+        // Microsoft,(n.d)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> SendCommand(
@@ -134,6 +135,7 @@ namespace Smart_X_system.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Microsoft,(n.d)
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> UndoCommand()
@@ -155,3 +157,22 @@ namespace Smart_X_system.Controllers
 }
 
 
+//Title: Overview of ASP.NET Core MVC
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview 
+
+
+//Title: Make HTTP requests using IHttpClientFactory in ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests
+
+
+//Title: Language Integrated Query (LINQ)
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/linq/

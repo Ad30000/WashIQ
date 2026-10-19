@@ -4,6 +4,7 @@ using Smart_X_system_API.Services;
 
 namespace Smart_X_system_API.Controllers
 {
+    // Microsoft,(n.d)
     [ApiController]
     [Route("api/[controller]")]
     public class CommandStreamController : ControllerBase
@@ -86,3 +87,16 @@ namespace Smart_X_system_API.Controllers
         }
     }
 }
+
+//Title:  Create web APIs with ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/web-api/
+
+//Title:  LINQ (Language Integrated Query)
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/linq/
+

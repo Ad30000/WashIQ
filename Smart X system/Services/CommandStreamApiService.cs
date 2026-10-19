@@ -13,6 +13,7 @@ namespace Smart_X_system.Services
             _httpClient = httpClient;
         }
 
+        // Microsoft,(n.d)
         public async Task<List<Sensor>> GetDevicesAsync()
         {
             return await _httpClient.GetFromJsonAsync<List<Sensor>>(
@@ -75,3 +76,9 @@ namespace Smart_X_system.Services
 
     }
 }
+
+//Title: Make HTTP requests using IHttpClientFactory in ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests
