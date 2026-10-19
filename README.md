@@ -683,3 +683,152 @@ Business Logic and Data Processing
 ```
 
 The MVC project is responsible for presentation and communication with the API, while business rules and processing are implemented in the backend API.
+
+
+# Part 2: Real-Time Command Stream and Predictive Action Engine
+
+This section documents the Part 2 functionality added to the existing system. The original Part 1 documentation above remains unchanged.
+
+## 1. Real-Time Command Stream
+
+The Real-Time Command Stream processes device telemetry, records commands issued to devices, tracks device state changes, and maintains alert and telemetry history. It provides a central place to review recent activity and identify devices that may require attention.
+
+### 1.1 Data Structures Used
+
+The command stream service uses the following data structures to manage system activity:
+
+| Data structure | Purpose |
+|---|---|
+| `Queue<Telemetry>` | Holds telemetry records for first-in, first-out processing. |
+| `PriorityQueue<DeviceAlert, int>` | Prioritises alerts so that alerts with smaller priority values are processed first. |
+| `Stack<CommandRecord>` | Supports undo operations by keeping command records in last-in, first-out order. |
+| `Dictionary<string, Sensor>` | Looks up registered sensor devices by device ID. |
+| `Dictionary<string, string>` | Tracks the current state of each device. |
+| `SortedDictionary<DateTime, List<Telemetry>>` | Stores telemetry grouped by timestamp in sorted key order. |
+| `HashSet<string>` | Tracks active alert keys to help prevent duplicate active alerts. |
+| `List<DeviceAlert>` | Maintains alert history. |
+| `List<CommandRecord>` | Maintains command history for review and insight generation. |
+
+### 1.2 Sending a Device Command
+
+Commands can be submitted through the API endpoint:
+
+`POST /api/CommandStream/commands`
+
+Example request:
+
+```json
+{
+  "deviceId": "ESP32-003",
+  "command": "StartPump"
+}
+```
+
+The service records the command, including the device, command name, previous state, new state, timestamp, and whether the command has been undone. The recorded history can then be used to review device activity and generate automated insights.
+
+### 1.3 Undoing Commands
+
+The command history and stack-based undo mechanism support reversing an eligible command. Command records include an `IsUndone` property so that the system can distinguish commands that have been undone from commands that remain active in the history.
+
+Undone commands are excluded from the rapid repeated-command insight rule.
+
+### 1.4 Telemetry and Alerts
+
+Telemetry is processed and stored in history. Device alerts are prioritised and retained so that the dashboard can show relevant issues, including disconnected devices and abnormal vibration.
+
+The active-alert key collection helps avoid creating duplicate active alerts for the same alert condition. Alert history remains available for reviewing previous events.
+
+### 1.5 Search and Filtering
+
+The Command Stream page includes search and filtering controls to help users narrow the displayed history and find relevant records without having to review every entry.
+
+## 2. Predictive Action and Recommendation Engine
+
+The Automated Insights feature examines available alert, telemetry, and command-history data to identify patterns that may require attention. Each insight can include a title, severity, message, device ID, recommended action, and reason.
+
+The API endpoint is:
+
+`GET /api/CommandStream/insights`
+
+### 2.1 Insight Rules
+
+The current implementation includes the following rules:
+
+| Condition | Insight severity | Purpose |
+|---|---|---|
+| A device has an active disconnected-device alert | Critical | Highlights a device that may be unavailable and recommends checking its connectivity. |
+| Recent telemetry indicates repeated high vibration | Warning | Draws attention to potentially abnormal vibration readings. |
+| The same command has been recorded at least three times for the same device | Info | Highlights a repeated command pattern and recommends reviewing whether the commands were intentional. |
+| At least three matching, non-undone commands for the same device occur within 60 seconds | Warning | Highlights a rapid repeated-command pattern that may need investigation. |
+
+These rules are based on the records available to the application; they are rule-based insights rather than a trained machine-learning model.
+
+### 2.2 Example Insight
+
+An example of a repeated-command insight is:
+
+```json
+{
+  "title": "Repeated command pattern",
+  "severity": "Info",
+  "message": "Command StartPump has been issued 3 times to this device.",
+  "deviceId": "ESP32-003",
+  "recommendedAction": "Review the device state and command history to confirm that repeated commands are intentional.",
+  "reason": "Historical command records contain at least three instances of the same command for this device."
+}
+```
+
+The actual response may contain additional fields or insights depending on the current data and API model.
+
+### 2.3 Viewing Insights in the MVC Dashboard
+
+The MVC application retrieves insights through `CommandStreamApiService.GetAutomatedInsightsAsync()`. The controller loads the results into the Command Stream view model, and the Command Stream page displays them in the Automated Insights section.
+
+This separates the API's insight-generation logic from the MVC page that presents the results.
+
+## 3. Testing Part 2 Functionality
+
+Use Swagger to test the API at the local Swagger URL configured for the project. The exact local URL and available endpoints can be confirmed from the running application.
+
+### Test 1: Submit a command
+
+1. Open Swagger.
+2. Find `POST /api/CommandStream/commands`.
+3. Submit a command such as the `ESP32-003` / `StartPump` example above.
+4. Confirm that the API accepts the request and records the command.
+
+### Test 2: Generate a repeated-command insight
+
+1. Submit the same command for the same device at least three times.
+2. Call `GET /api/CommandStream/insights`.
+3. Confirm that a repeated-command Info insight is returned when the rule's threshold is met.
+
+### Test 3: Generate a rapid repeated-command insight
+
+1. Submit at least three matching commands for the same device within 60 seconds.
+2. Call `GET /api/CommandStream/insights`.
+3. Confirm that the rapid repeated-command Warning insight is returned when the threshold is met.
+
+### Test 4: Verify the undo behaviour
+
+1. Create a repeated-command sequence.
+2. Undo an eligible command using the project's undo functionality.
+3. Call `GET /api/CommandStream/insights`.
+4. Confirm that an undone command is not counted towards the rapid repeated-command Warning rule.
+
+### Test 5: Verify the MVC dashboard
+
+1. Run the API and MVC applications.
+2. Open the Command Stream page.
+3. Confirm that the command stream, relevant history and filters, and Automated Insights section load.
+4. Compare the displayed insights with the API response from `GET /api/CommandStream/insights`.
+
+## 4. Part 2 API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/api/CommandStream/commands` | Submits and records a device command. |
+| `GET` | `/api/CommandStream/insights` | Returns automated insights generated from available system data. |
+
+Other telemetry, alert, command-history, and undo endpoints are defined by the API project. Use Swagger to confirm their exact routes and request formats.
+"""
