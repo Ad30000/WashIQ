@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Smart_X_system_API.Models;
 using Smart_X_system_API.Services;
 
@@ -9,66 +10,118 @@ namespace Smart_X_system_API.Controllers
     public class SensorsController : ControllerBase
     {
         private readonly SensorService _sensorService;
+        private readonly ILogger<SensorsController> _logger;
 
-        public SensorsController(SensorService sensorService)
+        public SensorsController(
+            SensorService sensorService,
+            ILogger<SensorsController> logger)
         {
             _sensorService = sensorService;
+            _logger = logger;
         }
 
         // GET: /api/sensors
         [HttpGet]
         public IActionResult GetSensors()
         {
-            var sensors = _sensorService.GetAllSensors();
+            try
+            {
+                var sensors = _sensorService.GetAllSensors();
 
-            return Ok(sensors);
+                return Ok(sensors);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to retrieve sensors.");
+
+                return StatusCode(
+                    500,
+                    new { message = "An unexpected error occurred while retrieving sensors." });
+            }
         }
 
         // GET: /api/sensors/ESP32-001
         [HttpGet("{deviceId}")]
         public IActionResult GetSensor(string deviceId)
         {
-            var sensor = _sensorService
-                .GetSensorByDeviceId(deviceId);
-
-            if (sensor == null)
+            try
             {
-                return NotFound(new
+                if (string.IsNullOrWhiteSpace(deviceId))
                 {
-                    message = $"Sensor {deviceId} was not found."
-                });
-            }
+                    return BadRequest(new
+                    {
+                        message = "Device ID is required."
+                    });
+                }
 
-            return Ok(sensor);
+                var sensor = _sensorService
+                    .GetSensorByDeviceId(deviceId);
+
+                if (sensor == null)
+                {
+                    return NotFound(new
+                    {
+                        message = $"Sensor {deviceId} was not found."
+                    });
+                }
+
+                return Ok(sensor);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to retrieve sensor {DeviceId}.",
+                    deviceId);
+
+                return StatusCode(
+                    500,
+                    new { message = "An unexpected error occurred while retrieving the sensor." });
+            }
         }
 
         // POST: /api/sensors
         [HttpPost]
         public IActionResult RegisterSensor(Sensor sensor)
         {
-            if (string.IsNullOrWhiteSpace(sensor.DeviceId))
+            try
             {
-                return BadRequest(new
+                if (sensor == null ||
+                    string.IsNullOrWhiteSpace(sensor.DeviceId))
                 {
-                    message = "Device ID is required."
-                });
-            }
+                    return BadRequest(new
+                    {
+                        message = "Device ID is required."
+                    });
+                }
 
-            if (_sensorService.SensorExists(sensor.DeviceId))
+                if (_sensorService.SensorExists(sensor.DeviceId))
+                {
+                    return Conflict(new
+                    {
+                        message = $"Sensor {sensor.DeviceId} is already registered."
+                    });
+                }
+
+                var registeredSensor =
+                    _sensorService.RegisterSensor(sensor);
+
+                return CreatedAtAction(
+                    nameof(GetSensor),
+                    new { deviceId = registeredSensor.DeviceId },
+                    registeredSensor);
+            }
+            catch (Exception ex)
             {
-                return Conflict(new
-                {
-                    message = $"Sensor {sensor.DeviceId} is already registered."
-                });
+                _logger.LogError(
+                    ex,
+                    "Failed to register sensor {DeviceId}.",
+                    sensor?.DeviceId);
+
+                return StatusCode(
+                    500,
+                    new { message = "An unexpected error occurred while registering the sensor." });
             }
-
-            var registeredSensor =
-                _sensorService.RegisterSensor(sensor);
-
-            return CreatedAtAction(
-                nameof(GetSensor),
-                new { deviceId = registeredSensor.DeviceId },
-                registeredSensor);
         }
     }
 }

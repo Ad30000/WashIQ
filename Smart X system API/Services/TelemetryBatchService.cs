@@ -11,43 +11,37 @@ namespace Smart_X_system_API.Services
             _telemetryService = telemetryService;
         }
 
-        public List<Telemetry> ProcessHistoricalBatches(
-            string deviceId)
+        public List<Telemetry> ProcessHistoricalBatches(string deviceId)
         {
-            var telemetry =
-                _telemetryService
-                    .GetTelemetryByDevice(deviceId)
-                    .OrderBy(t => t.RecordedAt)
-                    .ToList();
+            if (string.IsNullOrWhiteSpace(deviceId))
+            {
+                throw new ArgumentException(
+                    "Device ID cannot be empty.",
+                    nameof(deviceId));
+            }
+
+            var telemetry = _telemetryService
+                .GetTelemetryByDevice(deviceId)
+                .OrderBy(t => t.RecordedAt)
+                .ToList();
 
             if (!telemetry.Any())
             {
                 return new List<Telemetry>();
             }
 
-            // Each inner array represents one historical
-            // telemetry batch:
-            //
-            // [Temperature, WaterLevel, Vibration]
-            //
-
-            // Microsoft,(n.d)
             var historicalBatches = new double?[telemetry.Count][];
 
             for (int i = 0; i < telemetry.Count; i++)
             {
-                // Microsoft,(n.d)
                 historicalBatches[i] = new double?[]
-                {
-                    telemetry[i].Temperature,
-                    telemetry[i].WaterLevel,
-                    telemetry[i].Vibration
-                };
+                  {
+                     telemetry[i].Temperature,
+                     telemetry[i].WaterLevel,
+                     telemetry[i].Vibration
+                  };
             }
 
-            // Microsoft,(n.d)
-            // Convert the processed jagged-array data
-            // back into an optimised List<Telemetry>.
             var processedTelemetry = new List<Telemetry>();
 
             for (int i = 0; i < historicalBatches.Length; i++)

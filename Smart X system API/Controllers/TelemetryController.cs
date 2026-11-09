@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Smart_X_system_API.Models;
 using Smart_X_system_API.Services;
 
@@ -10,65 +12,69 @@ namespace Smart_X_system_API.Controllers
     public class TelemetryController : ControllerBase
     {
         private readonly TelemetryService _telemetryService;
-
         private readonly TelemetryBatchService _telemetryBatchService;
-
         private readonly CommandStreamService _commandStreamService;
+        private readonly ILogger<TelemetryController> _logger;
 
         public TelemetryController(
-          TelemetryService telemetryService,
-          TelemetryBatchService telemetryBatchService,
-          CommandStreamService commandStreamService)
-
+            TelemetryService telemetryService,
+            TelemetryBatchService telemetryBatchService,
+            CommandStreamService commandStreamService,
+            ILogger<TelemetryController> logger)
         {
             _telemetryService = telemetryService;
             _telemetryBatchService = telemetryBatchService;
             _commandStreamService = commandStreamService;
+            _logger = logger;
         }
 
-        // Microsoft,(n.d)
         // GET: /api/telemetry
         [HttpGet]
         public IActionResult GetTelemetry()
         {
-            var telemetry =
-                _telemetryService.GetAllTelemetry();
-
-            return Ok(telemetry);
+            return ExecuteSafely(() =>
+                Ok(_telemetryService.GetAllTelemetry()));
         }
 
-        // GET: /api/telemetry/ESP32-003
+        // GET: /api/telemetry/{deviceId}
         [HttpGet("{deviceId}")]
-        public IActionResult GetTelemetryByDevice(
-            string deviceId)
+        public IActionResult GetTelemetryByDevice(string deviceId)
         {
-            var telemetry =
-                _telemetryService.GetTelemetryByDevice(deviceId);
-
-            if (!telemetry.Any())
-            {
-                return NotFound(new
-                {
-                    message =
-                        $"No telemetry found for {deviceId}."
-                });
-            }
-
-            return Ok(telemetry);
-        }
-
-        // Microsoft,(n.d)
-        // POST: /api/telemetry
-        [HttpPost]
-        public IActionResult ReceiveTelemetry(
-            Telemetry telemetry)
-        {
-            if (string.IsNullOrWhiteSpace(
-                telemetry.DeviceId))
+            if (string.IsNullOrWhiteSpace(deviceId))
             {
                 return BadRequest(new
                 {
                     message = "Device ID is required."
+                });
+            }
+
+            return ExecuteSafely(() =>
+            {
+                var telemetry =
+                    _telemetryService.GetTelemetryByDevice(deviceId);
+
+                if (!telemetry.Any())
+                {
+                    return NotFound(new
+                    {
+                        message = $"No telemetry found for {deviceId}."
+                    });
+                }
+
+                return Ok(telemetry);
+            });
+        }
+
+        // POST: /api/telemetry
+        [HttpPost]
+        public IActionResult ReceiveTelemetry(Telemetry telemetry)
+        {
+            if (telemetry == null ||
+                string.IsNullOrWhiteSpace(telemetry.DeviceId))
+            {
+                return BadRequest(new
+                {
+                    message = "Telemetry data and Device ID are required."
                 });
             }
 
@@ -79,10 +85,7 @@ namespace Smart_X_system_API.Controllers
 
                 return CreatedAtAction(
                     nameof(GetTelemetryByDevice),
-                    new
-                    {
-                        deviceId = result.DeviceId
-                    },
+                    new { deviceId = result.DeviceId },
                     result);
             }
             catch (InvalidOperationException ex)
@@ -92,94 +95,109 @@ namespace Smart_X_system_API.Controllers
                     message = ex.Message
                 });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Unexpected error while receiving telemetry for device {DeviceId}.",
+                    telemetry.DeviceId);
+
+                return StatusCode(
+                    500,
+                    new
+                    {
+                        message = "An unexpected error occurred while receiving telemetry."
+                    });
+            }
         }
 
-        // Microsoft,(n.d)
+        // POST: /api/telemetry/packet-test
         [HttpPost("packet-test")]
         public IActionResult TestTelemetryPacket()
         {
-            var temperature1 =
-                new TelemetryPacket<float>(
-                    "ESP32-003",
-                    "Temperature",
-                    34.8f,
-                    (a, b) => (a + b) / 2);
-
-            var temperature2 =
-                new TelemetryPacket<float>(
-                    "ESP32-003",
-                    "Temperature",
-                    35.2f,
-                    (a, b) => (a + b) / 2);
-
-            var combinedTemperature =
-                temperature1 + temperature2;
-
-            var powerPacket =
-                new TelemetryPacket<int>(
-                    "ESP32-003",
-                    "Power",
-                    450,
-                    (a, b) => a + b);
-
-            return Ok(new
+            return ExecuteSafely(() =>
             {
-                temperaturePacketType =
-                    typeof(TelemetryPacket<float>).Name,
+                var temperature1 =
+                    new TelemetryPacket<float>(
+                        "ESP32-003",
+                        "Temperature",
+                        34.8f,
+                        (a, b) => (a + b) / 2);
 
-                firstTemperature =
-                    temperature1.Value,
+                var temperature2 =
+                    new TelemetryPacket<float>(
+                        "ESP32-003",
+                        "Temperature",
+                        35.2f,
+                        (a, b) => (a + b) / 2);
 
-                secondTemperature =
-                    temperature2.Value,
+                var combinedTemperature = temperature1 + temperature2;
 
-                aggregatedTemperature =
-                    combinedTemperature.Value,
+                var powerPacket =
+                    new TelemetryPacket<int>(
+                        "ESP32-003",
+                        "Power",
+                        450,
+                        (a, b) => a + b);
 
-                powerPacketType =
-                    typeof(TelemetryPacket<int>).Name,
+                return Ok(new
+                {
+                    temperaturePacketType =
+                        typeof(TelemetryPacket<float>).Name,
 
-                powerValue =
-                    powerPacket.Value
+                    firstTemperature = temperature1.Value,
+                    secondTemperature = temperature2.Value,
+                    aggregatedTemperature = combinedTemperature.Value,
+
+                    powerPacketType =
+                        typeof(TelemetryPacket<int>).Name,
+
+                    powerValue = powerPacket.Value
+                });
             });
         }
 
-        // Microsoft,(n.d)
+        // GET: /api/telemetry/batch-test/{deviceId}
         [HttpGet("batch-test/{deviceId}")]
         public IActionResult TestHistoricalBatches(string deviceId)
         {
-            var processedTelemetry =
-                _telemetryBatchService
-                    .ProcessHistoricalBatches(deviceId);
-
-            if (!processedTelemetry.Any())
+            if (string.IsNullOrWhiteSpace(deviceId))
             {
-                return NotFound(new
+                return BadRequest(new
                 {
-                    message =
-                        $"No telemetry found for {deviceId}."
+                    message = "Device ID is required."
                 });
             }
 
-            return Ok(new
+            return ExecuteSafely(() =>
             {
-                deviceId = deviceId,
+                var processedTelemetry =
+                    _telemetryBatchService.ProcessHistoricalBatches(deviceId);
 
-                structure = "Jagged Array -> List<Telemetry>",
+                if (!processedTelemetry.Any())
+                {
+                    return NotFound(new
+                    {
+                        message = $"No telemetry found for {deviceId}."
+                    });
+                }
 
-                batchCount = processedTelemetry.Count,
-
-                processedTelemetry = processedTelemetry
+                return Ok(new
+                {
+                    deviceId,
+                    structure = "Jagged Array -> List<Telemetry>",
+                    batchCount = processedTelemetry.Count,
+                    processedTelemetry
+                });
             });
         }
-
 
         // POST: /api/telemetry/command-stream-batch
         [HttpPost("command-stream-batch")]
         public IActionResult ReceiveTelemetryBatch(
             [FromBody] List<Telemetry> telemetryItems)
         {
-            if (telemetryItems == null || telemetryItems.Count == 0)
+            if (telemetryItems == null || !telemetryItems.Any())
             {
                 return BadRequest(new
                 {
@@ -188,11 +206,12 @@ namespace Smart_X_system_API.Controllers
             }
 
             if (telemetryItems.Any(item =>
+                item == null ||
                 string.IsNullOrWhiteSpace(item.DeviceId)))
             {
                 return BadRequest(new
                 {
-                    message = "Every telemetry record must have a device ID."
+                    message = "Every telemetry record must have a valid device ID."
                 });
             }
 
@@ -206,10 +225,10 @@ namespace Smart_X_system_API.Controllers
                 {
                     message = "Telemetry batch processed successfully.",
                     processedCount = processedTelemetry.Count,
-                    processedTelemetry = processedTelemetry,
+                    processedTelemetry,
                     alerts = _commandStreamService.GetAlerts(),
                     alertProcessingOrder =
-                    _commandStreamService.GetAlertProcessingOrder()
+                        _commandStreamService.GetAlertProcessingOrder()
                 });
             }
             catch (InvalidOperationException ex)
@@ -219,13 +238,47 @@ namespace Smart_X_system_API.Controllers
                     message = ex.Message
                 });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Unexpected error while processing a telemetry batch.");
+
+                return StatusCode(
+                    500,
+                    new
+                    {
+                        message = "An unexpected error occurred while processing the telemetry batch."
+                    });
+            }
         }
 
+        // Shared exception handling for straightforward endpoints.
+        private IActionResult ExecuteSafely(Func<IActionResult> operation)
+        {
+            try
+            {
+                return operation();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Unexpected error occurred in TelemetryController.");
+
+                return StatusCode(
+                    500,
+                    new
+                    {
+                        message = "An unexpected server error occurred."
+                    });
+            }
+        }
     }
 }
 
-//Title: Overview of ASP.NET Core MVC
-//Author: Microsoft
-//Date: (n.d)
-//Version: 1
-//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0&utm_source=chatgpt.com
+// Title: Overview of ASP.NET Core MVC
+// Author: Microsoft
+// Date: (n.d)
+// Version: 1
+// Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0

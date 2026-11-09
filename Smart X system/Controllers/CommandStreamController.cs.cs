@@ -1,4 +1,8 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
+using System.Net.Http;
+using System.Text.Json;
 using Smart_X_system.Models;
 using Smart_X_system.Services;
 using Smart_X_system.DTOs;
@@ -8,12 +12,15 @@ namespace Smart_X_system.Controllers
     public class CommandStreamController : Controller
     {
         private readonly CommandStreamApiService _api;
+        private readonly ILogger<CommandStreamController> _logger;
 
-        public CommandStreamController(CommandStreamApiService api)
+        public CommandStreamController(
+            CommandStreamApiService api,
+            ILogger<CommandStreamController> logger)
         {
             _api = api;
+            _logger = logger;
         }
-
 
         public async Task<IActionResult> Index(
             string? searchTerm,
@@ -100,10 +107,33 @@ namespace Smart_X_system.Controllers
                         .ToList();
                 }
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
+                _logger.LogError(ex, "Unable to retrieve Command Stream data.");
+
                 model.Message =
                     "The API could not be reached. Check that the API is running.";
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogError(ex, "Invalid API response while loading Command Stream.");
+
+                model.Message =
+                    "The API returned invalid data. Please try again.";
+            }
+            catch (OperationCanceledException ex)
+            {
+                _logger.LogError(ex, "Command Stream data request was cancelled or timed out.");
+
+                model.Message =
+                    "The request timed out. Please try again.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while loading Command Stream.");
+
+                model.Message =
+                    "An unexpected error occurred while loading the Command Stream.";
             }
 
             return View(model);
@@ -126,10 +156,26 @@ namespace Smart_X_system.Controllers
 
                 TempData["Message"] = "Command processed successfully.";
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
+                _logger.LogError(ex, "Failed to send command to device {DeviceId}.", deviceId);
+
                 TempData["Message"] =
                     "The API request failed. Check the API and device ID.";
+            }
+            catch (OperationCanceledException ex)
+            {
+                _logger.LogError(ex, "Sending command to device {DeviceId} timed out.", deviceId);
+
+                TempData["Message"] =
+                    "The command request timed out. Please try again.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error sending command to device {DeviceId}.", deviceId);
+
+                TempData["Message"] =
+                    "An unexpected error occurred while sending the command.";
             }
 
             return RedirectToAction(nameof(Index));
@@ -143,18 +189,36 @@ namespace Smart_X_system.Controllers
             try
             {
                 await _api.UndoCommandAsync();
+
                 TempData["Message"] = "Last command undone successfully.";
             }
-            catch (HttpRequestException)
+            catch (HttpRequestException ex)
             {
+                _logger.LogError(ex, "Failed to undo the last command.");
+
                 TempData["Message"] =
                     "Undo failed. Check the API and command history.";
+            }
+            catch (OperationCanceledException ex)
+            {
+                _logger.LogError(ex, "Undo command request timed out.");
+
+                TempData["Message"] =
+                    "The undo request timed out. Please try again.";
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while undoing the last command.");
+
+                TempData["Message"] =
+                    "An unexpected error occurred while undoing the command.";
             }
 
             return RedirectToAction(nameof(Index));
         }
     }
 }
+
 
 
 //Title: Overview of ASP.NET Core MVC

@@ -1,4 +1,5 @@
-﻿using Smart_X_system_API.Models;
+﻿
+using Smart_X_system_API.Models;
 
 namespace Smart_X_system_API.Services
 {
@@ -50,6 +51,13 @@ namespace Smart_X_system_API.Services
 
         public Sensor? GetSensorByDeviceId(string deviceId)
         {
+            if (string.IsNullOrWhiteSpace(deviceId))
+            {
+                throw new ArgumentException(
+                    "Device ID cannot be empty.",
+                    nameof(deviceId));
+            }
+
             return _sensors.FirstOrDefault(
                 sensor => sensor.DeviceId.Equals(
                     deviceId,
@@ -58,6 +66,13 @@ namespace Smart_X_system_API.Services
 
         public bool SensorExists(string deviceId)
         {
+            if (string.IsNullOrWhiteSpace(deviceId))
+            {
+                throw new ArgumentException(
+                    "Device ID cannot be empty.",
+                    nameof(deviceId));
+            }
+
             return _sensors.Any(
                 sensor => sensor.DeviceId.Equals(
                     deviceId,
@@ -66,6 +81,23 @@ namespace Smart_X_system_API.Services
 
         public Sensor RegisterSensor(Sensor sensor)
         {
+            if (sensor == null)
+            {
+                throw new ArgumentNullException(nameof(sensor));
+            }
+
+            if (string.IsNullOrWhiteSpace(sensor.DeviceId))
+            {
+                throw new ArgumentException(
+                    "Device ID is required.");
+            }
+
+            if (SensorExists(sensor.DeviceId))
+            {
+                throw new InvalidOperationException(
+                    $"Device {sensor.DeviceId} is already registered.");
+            }
+
             sensor.IsConnected = true;
             sensor.LastSeen = DateTime.UtcNow;
 

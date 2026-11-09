@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Logging;
 using Smart_X_system_API.Models;
 using Smart_X_system_API.Services;
 
@@ -10,51 +12,52 @@ namespace Smart_X_system_API.Controllers
     public class CommandStreamController : ControllerBase
     {
         private readonly CommandStreamService _service;
+        private readonly ILogger<CommandStreamController> _logger;
 
-        public CommandStreamController(CommandStreamService service)
+        public CommandStreamController(
+            CommandStreamService service,
+            ILogger<CommandStreamController> logger)
         {
             _service = service;
+            _logger = logger;
         }
 
         [HttpGet("devices")]
         public IActionResult GetDevices()
         {
-            return Ok(_service.GetDevices());
+            return ExecuteSafely(() => Ok(_service.GetDevices()));
         }
 
         [HttpGet("states")]
         public IActionResult GetDeviceStates()
         {
-            return Ok(_service.GetDeviceStates());
+            return ExecuteSafely(() => Ok(_service.GetDeviceStates()));
         }
 
         [HttpGet("history")]
         public IActionResult GetTelemetryHistory()
         {
-            return Ok(_service.GetTelemetryHistory());
+            return ExecuteSafely(() => Ok(_service.GetTelemetryHistory()));
         }
 
         [HttpGet("alerts")]
         public IActionResult GetAlerts()
         {
-            return Ok(_service.GetAlerts());
+            return ExecuteSafely(() => Ok(_service.GetAlerts()));
         }
 
         [HttpGet("commands")]
         public IActionResult GetCommandHistory()
         {
-            return Ok(_service.GetCommandHistory());
+            return ExecuteSafely(() => Ok(_service.GetCommandHistory()));
         }
-
 
         [HttpGet("insights")]
         public IActionResult GetAutomatedInsights()
         {
-            var insights = _service.GetAutomatedInsights();
-
-            return Ok(insights);
+            return ExecuteSafely(() =>
+                Ok(_service.GetAutomatedInsights()));
         }
-
 
         [HttpPost("commands")]
         public IActionResult IssueCommand(CommandRequest request)
@@ -71,6 +74,14 @@ namespace Smart_X_system_API.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while issuing a command.");
+
+                return StatusCode(
+                    500,
+                    new { message = "An unexpected error occurred while issuing the command." });
+            }
         }
 
         [HttpPost("commands/undo")]
@@ -84,9 +95,37 @@ namespace Smart_X_system_API.Controllers
             {
                 return BadRequest(new { message = ex.Message });
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Unexpected error while undoing the last command.");
+
+                return StatusCode(
+                    500,
+                    new { message = "An unexpected error occurred while undoing the command." });
+            }
+        }
+
+        // Centralised exception handling for GET endpoints.
+        private IActionResult ExecuteSafely(Func<IActionResult> operation)
+        {
+            try
+            {
+                return operation();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "An unexpected error occurred in CommandStreamController.");
+
+                return StatusCode(
+                    500,
+                    new { message = "An unexpected server error occurred." });
+            }
         }
     }
 }
+
 
 //Title:  Create web APIs with ASP.NET Core
 //Author: Microsoft

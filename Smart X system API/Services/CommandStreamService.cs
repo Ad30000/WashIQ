@@ -1,5 +1,6 @@
 ﻿
 using Smart_X_system_API.Models;
+using Microsoft.Extensions.Logging;
 
 namespace Smart_X_system_API.Services
 {
@@ -56,13 +57,17 @@ namespace Smart_X_system_API.Services
         // Microsoft,(n.d)
         private readonly List<string> _alertProcessingOrder = new();
 
+        private readonly ILogger<CommandStreamService> _logger;
+
         // Microsoft,(n.d)
         public CommandStreamService(
-            SensorService sensorService,
-            TelemetryService telemetryService)
+    SensorService sensorService,
+    TelemetryService telemetryService,
+    ILogger<CommandStreamService> logger)
         {
             _sensorService = sensorService;
             _telemetryService = telemetryService;
+            _logger = logger;
 
             foreach (var sensor in _sensorService.GetAllSensors())
             {
@@ -308,98 +313,129 @@ namespace Smart_X_system_API.Services
             }
         }
 
+
         public Telemetry ProcessIncomingTelemetry(Telemetry incoming)
         {
-            lock (_sync)
+
+            if (incoming == null)
             {
-                _telemetryQueue.Enqueue(incoming);
+                throw new ArgumentNullException(nameof(incoming));
+            }
 
-                Telemetry? processed = null;
-
-                while (_telemetryQueue.Count > 0)
+            try
+            {
+                lock (_sync)
                 {
-                    var item = _telemetryQueue.Dequeue();
+                    _telemetryQueue.Enqueue(incoming);
 
-                    processed = _telemetryService.AddTelemetry(item);
+                    Telemetry? processed = null;
 
-
-                    _telemetryProcessingOrder.Add(
-                        $"{processed.Id}: {processed.DeviceId}");
-
-
-                    // Keep timestamps unique as dictionary keys.
-                    var timestamp = processed.RecordedAt;
-
-                    while (_telemetryHistory.ContainsKey(timestamp))
+                    while (_telemetryQueue.Count > 0)
                     {
-                        timestamp = timestamp.AddTicks(1);
+                        var item = _telemetryQueue.Dequeue();
+
+                        processed = _telemetryService.AddTelemetry(item);
+
+                        _telemetryProcessingOrder.Add(
+                            $"{processed.Id}: {processed.DeviceId}");
+
+                        var timestamp = processed.RecordedAt;
+
+                        while (_telemetryHistory.ContainsKey(timestamp))
+                        {
+                            timestamp = timestamp.AddTicks(1);
+                        }
+
+                        _telemetryHistory[timestamp] =
+                            new List<Telemetry> { processed };
+
+                        UpdateAlerts(processed);
                     }
 
-                    _telemetryHistory[timestamp] =
-                        new List<Telemetry> { processed };
+                    ProcessPendingAlerts();
 
-                    UpdateAlerts(processed);
+                    return processed!;
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "An error occurred while processing incoming telemetry.");
 
-                // Process queued alerts after telemetry processing.
-                ProcessPendingAlerts();
-
-                return processed!;
+                throw;
             }
         }
+
+
 
 
         public List<Telemetry> ProcessIncomingTelemetryBatch(
             IEnumerable<Telemetry> incomingItems)
         {
-            lock (_sync)
+            if (incomingItems == null)
             {
-                var items = incomingItems.ToList();
+                throw new ArgumentNullException(nameof(incomingItems));
+            }
 
-                if (items.Count == 0)
+            try
+            {
+                lock (_sync)
                 {
-                    return new List<Telemetry>();
-                }
+                    var items = incomingItems.ToList();
 
-                foreach (var item in items)
-                {
-                    _telemetryQueue.Enqueue(item);
-                }
-
-                var processedItems = new List<Telemetry>();
-
-                // Process all telemetry in FIFO order before processing alerts.
-                while (_telemetryQueue.Count > 0)
-                {
-                    var item = _telemetryQueue.Dequeue();
-
-                    var processed = _telemetryService.AddTelemetry(item);
-                    processedItems.Add(processed);
-
-
-                    _telemetryProcessingOrder.Add(
-                        $"{processed.Id}: {processed.DeviceId}");
-
-
-                    var timestamp = processed.RecordedAt;
-
-                    while (_telemetryHistory.ContainsKey(timestamp))
+                    if (items.Count == 0)
                     {
-                        timestamp = timestamp.AddTicks(1);
+                        return new List<Telemetry>();
                     }
 
-                    _telemetryHistory[timestamp] =
-                        new List<Telemetry> { processed };
+                    foreach (var item in items)
+                    {
+                        _telemetryQueue.Enqueue(item);
+                    }
 
-                    UpdateAlerts(processed);
+                    var processedItems = new List<Telemetry>();
+
+                    // Process all telemetry in FIFO order before processing alerts.
+                    while (_telemetryQueue.Count > 0)
+                    {
+                        var item = _telemetryQueue.Dequeue();
+
+                        var processed = _telemetryService.AddTelemetry(item);
+                        processedItems.Add(processed);
+
+                        _telemetryProcessingOrder.Add(
+                            $"{processed.Id}: {processed.DeviceId}");
+
+                        var timestamp = processed.RecordedAt;
+
+                        while (_telemetryHistory.ContainsKey(timestamp))
+                        {
+                            timestamp = timestamp.AddTicks(1);
+                        }
+
+                        _telemetryHistory[timestamp] =
+                            new List<Telemetry> { processed };
+
+                        UpdateAlerts(processed);
+                    }
+
+                    // Multiple alerts can now compete for priority.
+                    ProcessPendingAlerts();
+
+                    return processedItems;
                 }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "An error occurred while processing a batch of telemetry records.");
 
-                // Multiple alerts can now compete for priority.
-                ProcessPendingAlerts();
-
-                return processedItems;
+                throw;
             }
         }
+
 
         public List<string> GetAlertProcessingOrder()
         {

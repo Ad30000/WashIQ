@@ -1,69 +1,117 @@
-﻿using Smart_X_system_API.Models;
+﻿
+using Smart_X_system_API.Models;
 
 namespace Smart_X_system_API.Services
 {
     public class RecommendationService
     {
         private readonly TelemetryService _telemetryService;
+        private readonly ILogger<RecommendationService> _logger;
 
-        public RecommendationService(TelemetryService telemetryService)
+        public RecommendationService(
+            TelemetryService telemetryService,
+            ILogger<RecommendationService> logger)
         {
             _telemetryService = telemetryService;
+            _logger = logger;
         }
 
         public ContextAssessmentInfo? GetAssessmentInfo(
             string deviceId)
         {
-            var telemetry = _telemetryService
-                .GetTelemetryByDevice(deviceId)
-                .FirstOrDefault();
-
-            if (telemetry == null)
+            if (string.IsNullOrWhiteSpace(deviceId))
             {
-                return null;
+                throw new ArgumentException(
+                    "Device ID cannot be empty.",
+                    nameof(deviceId));
             }
 
-            return new ContextAssessmentInfo
+            try
             {
-                DeviceId = deviceId,
-                AlertType = DetermineAlertType(telemetry)
-            };
+                var telemetry = _telemetryService
+                    .GetTelemetryByDevice(deviceId)
+                    .FirstOrDefault();
+
+                if (telemetry == null)
+                {
+                    return null;
+                }
+
+                return new ContextAssessmentInfo
+                {
+                    DeviceId = deviceId,
+                    AlertType = DetermineAlertType(telemetry)
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to retrieve assessment information for device {DeviceId}",
+                    deviceId);
+
+                throw;
+            }
         }
 
         public RecommendationResponse? GenerateRecommendation(
             ContextAssessment assessment)
         {
-            var telemetry = _telemetryService
-                .GetTelemetryByDevice(assessment.DeviceId)
-                .FirstOrDefault();
-
-            if (telemetry == null)
+            if (assessment == null)
             {
-                return null;
+                throw new ArgumentNullException(nameof(assessment));
             }
 
-            string alertType = DetermineAlertType(telemetry);
-
-            string recommendation;
-
-            if (alertType == "High Vibration")
+            if (string.IsNullOrWhiteSpace(assessment.DeviceId))
             {
-                recommendation =
-                    GenerateVibrationRecommendation(assessment);
-            }
-            else
-            {
-                recommendation =
-                    "No significant abnormal condition was detected. " +
-                    "Continue monitoring the washing machine.";
+                throw new ArgumentException(
+                    "Device ID cannot be empty.",
+                    nameof(assessment));
             }
 
-            return new RecommendationResponse
+            try
             {
-                DeviceId = assessment.DeviceId,
-                AlertType = alertType,
-                Recommendation = recommendation
-            };
+                var telemetry = _telemetryService
+                    .GetTelemetryByDevice(assessment.DeviceId)
+                    .FirstOrDefault();
+
+                if (telemetry == null)
+                {
+                    return null;
+                }
+
+                string alertType = DetermineAlertType(telemetry);
+
+                string recommendation;
+
+                if (alertType == "High Vibration")
+                {
+                    recommendation =
+                        GenerateVibrationRecommendation(assessment);
+                }
+                else
+                {
+                    recommendation =
+                        "No significant abnormal condition was detected. " +
+                        "Continue monitoring the washing machine.";
+                }
+
+                return new RecommendationResponse
+                {
+                    DeviceId = assessment.DeviceId,
+                    AlertType = alertType,
+                    Recommendation = recommendation
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to generate recommendation for device {DeviceId}",
+                    assessment.DeviceId);
+
+                throw;
+            }
         }
 
         private static string DetermineAlertType(

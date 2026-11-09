@@ -8,9 +8,14 @@ namespace Smart_X_system_API.Services
 
         private readonly SensorService _sensorService;
 
-        public TelemetryService(SensorService sensorService)
+        private readonly ILogger<TelemetryService> _logger;
+
+        public TelemetryService(
+    SensorService sensorService,
+    ILogger<TelemetryService> logger)
         {
             _sensorService = sensorService;
+            _logger = logger;
 
             SeedTelemetry();
         }
@@ -37,30 +42,54 @@ namespace Smart_X_system_API.Services
 
         public Telemetry AddTelemetry(Telemetry telemetry)
         {
-            var sensor = _sensorService
-                .GetSensorByDeviceId(telemetry.DeviceId);
-
-            if (sensor == null)
+            try
             {
-                throw new InvalidOperationException(
-                    $"Sensor {telemetry.DeviceId} is not registered.");
+                if (telemetry == null)
+                {
+                    throw new ArgumentNullException(nameof(telemetry));
+                }
+
+                if (string.IsNullOrWhiteSpace(telemetry.DeviceId))
+                {
+                    throw new ArgumentException(
+                        "Device ID is required.",
+                        nameof(telemetry));
+                }
+
+                var sensor = _sensorService
+                    .GetSensorByDeviceId(telemetry.DeviceId);
+
+                if (sensor == null)
+                {
+                    throw new InvalidOperationException(
+                        $"Sensor {telemetry.DeviceId} is not registered.");
+                }
+
+                telemetry.SensorName = sensor.Name;
+
+                telemetry.Id = _telemetryData.Count == 0
+                    ? 1
+                    : _telemetryData.Max(t => t.Id) + 1;
+
+                telemetry.RecordedAt = DateTime.UtcNow;
+                telemetry.Status = DetermineStatus(telemetry);
+
+                sensor.IsConnected = telemetry.IsConnected;
+                sensor.LastSeen = telemetry.RecordedAt;
+
+                _telemetryData.Add(telemetry);
+
+                return telemetry;
             }
+            catch (Exception ex)
+            {
+                _logger.LogError(
+                    ex,
+                    "Failed to process telemetry for device {DeviceId}",
+                    telemetry?.DeviceId);
 
-            telemetry.SensorName = sensor.Name;
-
-            telemetry.Id = _telemetryData.Count == 0
-                ? 1
-                : _telemetryData.Max(t => t.Id) + 1;
-
-            telemetry.RecordedAt = DateTime.UtcNow;
-            telemetry.Status = DetermineStatus(telemetry);
-
-            sensor.IsConnected = telemetry.IsConnected;
-            sensor.LastSeen = telemetry.RecordedAt;
-
-            _telemetryData.Add(telemetry);
-
-            return telemetry;
+                throw;
+            }
         }
 
         public TelemetryPacket<T> CreateTelemetryPacket<T>(
