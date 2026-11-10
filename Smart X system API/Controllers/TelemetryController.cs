@@ -253,6 +253,27 @@ namespace Smart_X_system_API.Controllers
             }
         }
 
+
+        [HttpGet("history/range")]
+        public IActionResult GetTelemetryByDateRange(
+            [FromQuery] DateTime start,
+            [FromQuery] DateTime end)
+        {
+            if (start > end)
+            {
+                return BadRequest(new
+                {
+                    message = "Start date cannot be after end date."
+                });
+            }
+
+            var telemetry = _telemetryService
+                .GetTelemetryByDateRange(start, end);
+
+            return Ok(telemetry);
+        }
+
+
         // Shared exception handling for straightforward endpoints.
         private IActionResult ExecuteSafely(Func<IActionResult> operation)
         {
