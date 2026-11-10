@@ -10,6 +10,8 @@ namespace Smart_X_system_API.Services
 
         private readonly ILogger<TelemetryService> _logger;
 
+        private readonly TelemetryHistoryTree _historyTree = new();
+
         public TelemetryService(
     SensorService sensorService,
     ILogger<TelemetryService> logger)
@@ -78,6 +80,9 @@ namespace Smart_X_system_API.Services
                 sensor.LastSeen = telemetry.RecordedAt;
 
                 _telemetryData.Add(telemetry);
+
+                // Index telemetry in the Binary Search Tree.
+                _historyTree.Insert(telemetry);
 
                 return telemetry;
             }
@@ -157,6 +162,11 @@ namespace Smart_X_system_API.Services
                     Status = "Warning"
                 }
             });
+
+            foreach (var telemetry in _telemetryData)
+            {
+                _historyTree.Insert(telemetry);
+            }
         }
 
         private Telemetry AttachSensorName(Telemetry telemetry)
@@ -167,6 +177,16 @@ namespace Smart_X_system_API.Services
             telemetry.SensorName = sensor?.Name ?? telemetry.DeviceId;
 
             return telemetry;
+        }
+
+        public List<Telemetry> GetTelemetryByDateRange(
+          DateTime start,
+          DateTime end)
+        {
+            return _historyTree
+                .GetByDateRange(start, end)
+                .Select(AttachSensorName)
+                .ToList();
         }
     }
 }
