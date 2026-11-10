@@ -84,4 +84,4 @@
 //Author: Microsoft
 //Date: (n.d)
 //Version: 1
-//Availability: https://chatgpt.com/g/g-p-6a904313d0c881918eea4a1daf769efa/c/6aa26320-a85c-83ea-8b7c-9a86ed2e481d
+//Availability: https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/operators/operator-overloading
