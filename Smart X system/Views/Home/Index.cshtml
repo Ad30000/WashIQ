@@ -454,32 +454,36 @@
 
 
 
-            <!-- MODULE 3 -->
-            <article class="module-card disabled">
+            
+<!-- MODULE 3 -->
+<article class="module-card active">
 
-                <div class="module-icon">
-                    🕸️
-                </div>
+    <div class="module-icon">
+        🕸️
+    </div>
 
-                <span class="module-status coming-soon">
-                    COMING SOON
-                </span>
+    <span class="module-status available">
+        AVAILABLE
+    </span>
 
-                <h3>
-                    Network Topology &amp; Mesh Routing
-                </h3>
+    <h3>
+        Network Topology &amp; Mesh Routing
+    </h3>
 
-                <p>
-                    Visualise IoT mesh nodes, analyse network connections
-                    and optimise routing paths.
-                </p>
+    <p>
+        Visualise IoT mesh nodes, analyse network connections
+        and optimise routing paths.
+    </p>
 
-                <button class="module-button disabled-button"
-                        disabled>
-                    🔒 Locked
-                </button>
+    <a asp-controller="NetworkTopology"
+       asp-action="Index"
+       class="module-button">
+        Open Module
+        <span>→</span>
+    </a>
 
-            </article>
+</article>
+
 
         </div>
 
