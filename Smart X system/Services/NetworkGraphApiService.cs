@@ -77,5 +77,15 @@ namespace Smart_X_system.Services
                 throw;
             }
         }
+
+        public async Task<NetworkTopologyResponseDto> GetNetworkTopologyAsync()
+        {
+            return await ExecuteApiRequestAsync(
+                "retrieve physical network topology",
+                async () => await _httpClient.GetFromJsonAsync
+                    <NetworkTopologyResponseDto>(
+                        "api/NetworkGraph/topology")
+                    ?? new());
+        }
     }
 }

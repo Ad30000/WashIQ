@@ -5,6 +5,7 @@
 
     var networkStatus = ViewBag.NetworkStatus as NetworkStatusResponseDto;
     var minimumSpanningTree = ViewBag.MinimumSpanningTree as MinimumSpanningTreeResponseDto;
+    var networkTopology = ViewBag.NetworkTopology as NetworkTopologyResponseDto;
     var apiError = ViewBag.ApiError as string;
 
     int connectedDevices = networkStatus?.ConnectedDevices ?? 0;
@@ -100,6 +101,193 @@
 
     @if (hasNetworkData)
     {
+        <!-- Physical Network Topology -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Physical Network Topology</h5>
+            </div>
+
+            <div class="card-body">
+
+                <p class="text-muted">
+                    Visual representation of registered IoT devices
+                    and their physical mesh connections.
+                </p>
+
+                @if (networkTopology != null &&
+                     networkTopology.Devices.Any())
+                {
+                    var topologyDevices = networkTopology.Devices;
+
+                    var nodePositions =
+                        new Dictionary<string, (double X, double Y)>();
+
+                    double centerX = 350;
+                    double centerY = 190;
+                    double radius = 135;
+
+                    for (int i = 0; i < topologyDevices.Count; i++)
+                    {
+                        double angle =
+                            -Math.PI / 2 +
+                            (2 * Math.PI * i / topologyDevices.Count);
+
+                        double x = centerX + radius * Math.Cos(angle);
+                        double y = centerY + radius * Math.Sin(angle);
+
+                        nodePositions[topologyDevices[i].DeviceId] = (x, y);
+                    }
+
+                    string GetConnectionKey(string source, string destination)
+                    {
+                        return string.Compare(
+                            source,
+                            destination,
+                            StringComparison.Ordinal) < 0
+                            ? $"{source}|{destination}"
+                            : $"{destination}|{source}";
+                    }
+
+                    var mstConnectionKeys =
+                        (minimumSpanningTree?.Connections ?? new())
+                        .Select(connection => GetConnectionKey(
+                            connection.SourceDeviceId,
+                            connection.DestinationDeviceId))
+                        .ToHashSet(StringComparer.Ordinal);
+
+                    <div class="table-responsive">
+                        <svg viewBox="0 0 700 390"
+                             style="width: 100%; min-width: 450px; height: auto;"
+                             role="img"
+                             aria-label="Physical IoT mesh network topology">
+
+                            <!-- Physical connections -->
+                            @foreach (var connection in networkTopology.Connections)
+                            {
+                                if (nodePositions.TryGetValue(
+                                        connection.SourceDeviceId,
+                                        out var sourcePosition) &&
+                                    nodePositions.TryGetValue(
+                                        connection.DestinationDeviceId,
+                                        out var destinationPosition))
+                                {
+                                    bool isMstConnection =
+                                        mstConnectionKeys.Contains(
+                                            GetConnectionKey(
+                                                connection.SourceDeviceId,
+                                                connection.DestinationDeviceId));
+
+                                    double middleX =
+                                        (sourcePosition.X + destinationPosition.X) / 2;
+
+                                    double middleY =
+                                        (sourcePosition.Y + destinationPosition.Y) / 2;
+
+                                    <line x1="@sourcePosition.X"
+                                          y1="@sourcePosition.Y"
+                                          x2="@destinationPosition.X"
+                                          y2="@destinationPosition.Y"
+                                          stroke="@(isMstConnection ? "#198754" : "#adb5bd")"
+                                          stroke-width="@(isMstConnection ? "4" : "2")"
+                                          stroke-dasharray="@(isMstConnection ? "none" : "7 5")" />
+
+                                    <!-- Simulated connection cost -->
+                                    <foreignObject x="@(middleX - 25)"
+                                                   y="@(middleY - 12)"
+                                                   width="50"
+                                                   height="24">
+                                        <div xmlns="http://www.w3.org/1999/xhtml"
+                                             style="background: white;
+                                            border: 1px solid #dee2e6;
+                                            border-radius: 5px;
+                                            text-align: center;
+                                            font-size: 12px;
+                                            color: #495057;">
+                                            @connection.PowerCost
+                                        </div>
+                                    </foreignObject>
+                                }
+                            }
+
+                            <!-- Network devices -->
+                            @foreach (var device in topologyDevices)
+                            {
+                                var position = nodePositions[device.DeviceId];
+
+                                <circle cx="@position.X"
+                                        cy="@position.Y"
+                                        r="38"
+                                        fill="@(device.IsConnected ? "#d1e7dd" : "#f8d7da")"
+                                        stroke="@(device.IsConnected ? "#198754" : "#dc3545")"
+                                        stroke-width="3" />
+
+                                <!-- Device ID -->
+                                <foreignObject x="@(position.X - 35)"
+                                               y="@(position.Y - 8)"
+                                               width="70"
+                                               height="20">
+                                    <div xmlns="http://www.w3.org/1999/xhtml"
+                                         style="text-align: center;
+                                        font-size: 11px;
+                                        font-weight: bold;
+                                        color: #212529;">
+                                        @device.DeviceId
+                                    </div>
+                                </foreignObject>
+
+                                <!-- Sensor name -->
+                                <foreignObject x="@(position.X - 65)"
+                                               y="@(position.Y + 45)"
+                                               width="130"
+                                               height="30">
+                                    <div xmlns="http://www.w3.org/1999/xhtml"
+                                         style="text-align: center;
+                                        font-size: 11px;
+                                        color: #495057;">
+                                        @device.Name
+                                    </div>
+                                </foreignObject>
+                            }
+                        </svg>
+                    </div>
+
+                    <!-- Topology legend -->
+                    <div class="d-flex flex-wrap gap-4 mt-3 small">
+                        <span>
+                            <span style="color: #198754;">●</span>
+                            Connected device
+                        </span>
+
+                        <span>
+                            <span style="color: #dc3545;">●</span>
+                            Disconnected device
+                        </span>
+
+                        <span>
+                            <span style="color: #198754;">━━</span>
+                            MST connection
+                        </span>
+
+                        <span>
+                            <span style="color: #adb5bd;">┄┄</span>
+                            Other physical connection
+                        </span>
+                    </div>
+
+                    <p class="text-muted small mt-3 mb-0">
+                        Connection labels represent simulated power costs,
+                        not measured electrical power consumption.
+                    </p>
+                }
+                else
+                {
+                    <div class="alert alert-secondary mb-0">
+                        Physical network topology is currently unavailable.
+                    </div>
+                }
+            </div>
+        </div>
+
         <!-- Device Connectivity -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-white">

@@ -26,8 +26,12 @@ namespace Smart_X_system.Controllers
                 var minimumSpanningTree = await _networkGraphApiService
                     .GetMinimumSpanningTreeAsync("ESP32-001");
 
+                var networkTopology = await _networkGraphApiService
+                    .GetNetworkTopologyAsync();
+
                 ViewBag.NetworkStatus = networkStatus;
                 ViewBag.MinimumSpanningTree = minimumSpanningTree;
+                ViewBag.NetworkTopology = networkTopology;
             }
             catch (HttpRequestException)
             {
