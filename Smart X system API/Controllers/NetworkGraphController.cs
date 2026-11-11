@@ -40,5 +40,38 @@ namespace Smart_X_system_API.Controllers
                 });
             }
         }
+
+
+        [HttpGet("mst")]
+        public IActionResult GetMinimumSpanningTree(
+            [FromQuery] string startDeviceId)
+        {
+            try
+            {
+                var minimumSpanningTree = _networkGraphService
+                    .PrimMinimumSpanningTree(startDeviceId);
+
+                var totalPowerCost = minimumSpanningTree
+                    .Sum(edge => edge.PowerCost);
+
+                return Ok(new
+                {
+                    StartDevice = startDeviceId,
+                    Algorithm = "Prim's Minimum Spanning Tree",
+                    Connections = minimumSpanningTree,
+                    TotalConnections = minimumSpanningTree.Count,
+                    TotalPowerCost = totalPowerCost
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
+            }
+        }
+
     }
+
 }
