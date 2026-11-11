@@ -91,5 +91,85 @@ namespace Smart_X_system.Controllers
             return View("Index");
         }
 
+
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SearchTelemetryHistory(
+            string deviceId,
+            DateTime start,
+            DateTime end)
+        {
+            if (string.IsNullOrWhiteSpace(deviceId))
+            {
+                ViewBag.TelemetryError = "Please select a valid device.";
+            }
+            else if (start > end)
+            {
+                ViewBag.TelemetryError =
+                    "Start date cannot be after end date.";
+            }
+            else
+            {
+                try
+                {
+                    var telemetryRecords =
+                        await _networkGraphApiService
+                            .GetTelemetryHistoryAsync(start, end);
+
+                    var deviceRecords = telemetryRecords
+                        .Where(record =>
+                            record.DeviceId.Equals(
+                                deviceId.Trim(),
+                                StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(record => record.RecordedAt)
+                        .ToList();
+
+                    ViewBag.TelemetryResults = deviceRecords;
+                    ViewBag.TelemetryDeviceId = deviceId.Trim();
+                    ViewBag.TelemetryStartDate = start.ToString("yyyy-MM-dd");
+                    ViewBag.TelemetryEndDate = end.ToString("yyyy-MM-dd");
+
+                    if (!deviceRecords.Any())
+                    {
+                        ViewBag.TelemetryMessage =
+                            "No historical telemetry records were found for this device and date range.";
+                    }
+                }
+                catch (HttpRequestException)
+                {
+                    ViewBag.TelemetryError =
+                        "Unable to retrieve historical telemetry. Please check that the API is running.";
+                }
+                catch (ArgumentException ex)
+                {
+                    ViewBag.TelemetryError = ex.Message;
+                }
+            }
+
+            await LoadDashboardDataAsync();
+
+            return View("Index");
+        }
+
+
+        private async Task LoadDashboardDataAsync()
+        {
+            var networkStatus = await _networkGraphApiService
+                .GetNetworkStatusAsync("ESP32-001");
+
+            var minimumSpanningTree = await _networkGraphApiService
+                .GetMinimumSpanningTreeAsync("ESP32-001");
+
+            var networkTopology = await _networkGraphApiService
+                .GetNetworkTopologyAsync();
+
+            ViewBag.NetworkStatus = networkStatus;
+            ViewBag.MinimumSpanningTree = minimumSpanningTree;
+            ViewBag.NetworkTopology = networkTopology;
+        }
+
+
+
     }
 }

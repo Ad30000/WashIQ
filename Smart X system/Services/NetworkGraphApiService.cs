@@ -138,5 +138,31 @@ namespace Smart_X_system.Services
                 });
         }
 
+
+        public async Task<List<TelemetryHistoryDto>> GetTelemetryHistoryAsync(
+            DateTime start,
+            DateTime end)
+        {
+            if (start > end)
+            {
+                throw new ArgumentException(
+                    "Start date cannot be after end date.");
+            }
+
+            string startDate = Uri.EscapeDataString(
+                start.ToString("O"));
+
+            string endDate = Uri.EscapeDataString(
+                end.ToString("O"));
+
+            return await ExecuteApiRequestAsync(
+                "retrieve historical telemetry",
+                async () => await _httpClient.GetFromJsonAsync
+                    <List<TelemetryHistoryDto>>(
+                        $"api/telemetry/history/range?start={startDate}&end={endDate}")
+                    ?? new List<TelemetryHistoryDto>());
+        }
+
+
     }
 }

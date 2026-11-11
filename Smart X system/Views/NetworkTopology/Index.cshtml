@@ -491,39 +491,146 @@
     </div>
 
 
-    <!-- Historical Telemetry -->
+    
+    <!-- Historical Device Telemetry -->
     <div class="card shadow-sm">
         <div class="card-header bg-white">
-            <h5 class="mb-0">Historical Device Telemetry</h5>
+            <h5 class="mb-0">Historical Device Telemetry – BST Date Range Search</h5>
         </div>
 
         <div class="card-body">
             <p class="text-muted">
-                Historical telemetry records for selected network
-                devices will be displayed here.
+                Retrieve historical sensor readings using the
+                Binary Search Tree (BST) timestamp range search.
             </p>
 
-            <div class="table-responsive">
-                <table class="table table-hover">
-                    <thead>
-                        <tr>
-                            <th>Device ID</th>
-                            <th>Sensor Type</th>
-                            <th>Reading</th>
-                            <th>Timestamp</th>
-                        </tr>
-                    </thead>
+            <form asp-controller="NetworkTopology"
+                  asp-action="SearchTelemetryHistory"
+                  method="post">
 
-                    <tbody>
-                        <tr>
-                            <td colspan="4" class="text-center text-muted py-4">
-                                No device selected.
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
+                @Html.AntiForgeryToken()
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <label class="form-label">Device ID</label>
+                        <select name="deviceId" class="form-select" required>
+                            <option value="">Select a device</option>
+                            <option value="ESP32-001"
+                                    selected="@(ViewBag.TelemetryDeviceId == "ESP32-001")">
+                                ESP32-001
+                            </option>
+                            <option value="ESP32-002"
+                                    selected="@(ViewBag.TelemetryDeviceId == "ESP32-002")">
+                                ESP32-002
+                            </option>
+                            <option value="ESP32-003"
+                                    selected="@(ViewBag.TelemetryDeviceId == "ESP32-003")">
+                                ESP32-003
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date"
+                               name="start"
+                               class="form-control"
+                               value="@ViewBag.TelemetryStartDate"
+                               required />
+                    </div>
+
+                    <div class="col-md-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date"
+                               name="end"
+                               class="form-control"
+                               value="@ViewBag.TelemetryEndDate"
+                               required />
+                    </div>
+
+                    <div class="col-md-2 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">
+                            Search
+                        </button>
+                    </div>
+
+                </div>
+            </form>
+
+            @if (ViewBag.TelemetryError != null)
+            {
+                <div class="alert alert-warning mt-3 mb-0">
+                    @ViewBag.TelemetryError
+                </div>
+            }
+
+            @if (ViewBag.TelemetryMessage != null)
+            {
+                <div class="alert alert-info mt-3 mb-0">
+                    @ViewBag.TelemetryMessage
+                </div>
+            }
+
+            @if (ViewBag.TelemetryResults != null)
+            {
+                var telemetryResults =
+                    ViewBag.TelemetryResults as List<TelemetryHistoryDto>;
+
+                <div class="mt-4">
+                    <h6 class="fw-bold">Historical Telemetry Results</h6>
+
+                    <p class="text-muted small">
+                        Device: <strong>@ViewBag.TelemetryDeviceId</strong>
+                    </p>
+
+                    @if (telemetryResults != null && telemetryResults.Any())
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th>Device ID</th>
+                                        <th>Sensor Name</th>
+                                        <th>Temperature</th>
+                                        <th>Water Level</th>
+                                        <th>Vibration</th>
+                                        <th>Status</th>
+                                        <th>Timestamp</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    @foreach (var record in telemetryResults)
+                                    {
+                                        <tr>
+                                            <td>@record.DeviceId</td>
+                                            <td>@record.SensorName</td>
+                                            <td>@(record.Temperature?.ToString("F2") ?? "-")</td>
+                                            <td>@(record.WaterLevel?.ToString("F2") ?? "-")</td>
+                                            <td>@(record.Vibration?.ToString("F2") ?? "-")</td>
+                                            <td>@record.Status</td>
+                                            <td>@record.RecordedAt.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <p class="text-muted small mb-0">
+                            Total records retrieved: @telemetryResults.Count
+                        </p>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mb-0">
+                            No telemetry records were found.
+                        </div>
+                    }
+                </div>
+            }
         </div>
     </div>
+
 
 </div>
