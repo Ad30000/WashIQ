@@ -395,34 +395,101 @@
         </div>
     }
 
+    
     <!-- Device Routing -->
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white">
-            <h5 class="mb-0">Device Routing</h5>
+            <h5 class="mb-0">Device Routing – Breadth-First Search</h5>
         </div>
 
         <div class="card-body">
             <p class="text-muted">
-                Track routing paths using a device MAC address
-                or unique identifier.
+                Enter a starting device ID to explore the connected
+                network using Breadth-First Search (BFS).
             </p>
 
-            <div class="row g-2">
-                <div class="col-md-8">
-                    <input type="text"
-                           class="form-control"
-                           placeholder="Enter device MAC address or ID"
-                           disabled />
-                </div>
+            <form asp-controller="NetworkTopology"
+                  asp-action="FindRoutingPath"
+                  method="post">
 
-                <div class="col-md-4">
-                    <button class="btn btn-primary w-100" disabled>
-                        Find Routing Path
-                    </button>
+                @Html.AntiForgeryToken()
+
+                <div class="row g-2">
+                    <div class="col-md-8">
+                        <input type="text"
+                               name="startDeviceId"
+                               class="form-control"
+                               placeholder="Enter starting device ID (e.g. ESP32-001)"
+                               value="@ViewBag.RoutingStartDevice"
+                               required />
+                    </div>
+
+                    <div class="col-md-4">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-diagram-3 me-1"></i>
+                            Find Routing Path
+                        </button>
+                    </div>
                 </div>
-            </div>
+            </form>
+
+            @if (ViewBag.RoutingError != null)
+            {
+                <div class="alert alert-warning mt-3 mb-0">
+                    @ViewBag.RoutingError
+                </div>
+            }
+
+            @if (ViewBag.RoutingResults != null)
+            {
+                var routingResults =
+                    ViewBag.RoutingResults as List<string>;
+
+                <div class="mt-4">
+                    <h6 class="fw-bold">
+                        BFS Traversal Results
+                    </h6>
+
+                    <p class="text-muted small">
+                        Starting device:
+                        <strong>@ViewBag.RoutingStartDevice</strong>
+                    </p>
+
+                    @if (routingResults != null && routingResults.Any())
+                    {
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            @for (int i = 0; i < routingResults.Count; i++)
+                            {
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="badge bg-primary p-2">
+                                        @(i + 1). @routingResults[i]
+                                    </span>
+
+                                    @if (i < routingResults.Count - 1)
+                                    {
+                                        <i class="bi bi-arrow-right text-muted"></i>
+                                    }
+                                </div>
+                            }
+                        </div>
+
+                        <div class="alert alert-success mt-3 mb-0">
+                            BFS successfully visited
+                            <strong>@routingResults.Count</strong>
+                            device(s) in the network.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mb-0">
+                            No reachable devices were returned.
+                        </div>
+                    }
+                </div>
+            }
         </div>
     </div>
+
 
     <!-- Historical Telemetry -->
     <div class="card shadow-sm">

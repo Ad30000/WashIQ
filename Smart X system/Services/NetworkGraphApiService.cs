@@ -87,5 +87,56 @@ namespace Smart_X_system.Services
                         "api/NetworkGraph/topology")
                     ?? new());
         }
+
+
+        public async Task<BreadthFirstSearchResponseDto> GetBreadthFirstSearchAsync(
+            string startDeviceId)
+        {
+            var deviceId = startDeviceId?.Trim();
+
+            if (string.IsNullOrWhiteSpace(deviceId))
+            {
+                throw new ArgumentException("A valid device ID is required.");
+            }
+
+            return await ExecuteApiRequestAsync(
+                "perform breadth-first network traversal",
+                async () =>
+                {
+                    var response = await _httpClient.GetAsync(
+                        $"api/NetworkGraph/bfs?startDeviceId={Uri.EscapeDataString(deviceId)}");
+
+                    if (!response.IsSuccessStatusCode)
+                    {
+                        var errorContent =
+                            await response.Content.ReadAsStringAsync();
+
+                        string errorMessage =
+                            "Unable to retrieve routing information.";
+
+                        try
+                        {
+                            using var document = JsonDocument.Parse(errorContent);
+
+                            if (document.RootElement.TryGetProperty(
+                                    "message", out var message))
+                            {
+                                errorMessage = message.GetString() ?? errorMessage;
+                            }
+                        }
+                        catch (JsonException)
+                        {
+                            // Retain the fallback error message.
+                        }
+
+                        throw new InvalidOperationException(errorMessage);
+                    }
+
+                    return await response.Content
+                        .ReadFromJsonAsync<BreadthFirstSearchResponseDto>()
+                        ?? new BreadthFirstSearchResponseDto();
+                });
+        }
+
     }
 }
