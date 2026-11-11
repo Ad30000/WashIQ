@@ -72,6 +72,38 @@ namespace Smart_X_system_API.Controllers
             }
         }
 
+
+        [HttpGet("status")]
+        public IActionResult GetNetworkStatus(
+        [FromQuery] string gatewayDeviceId)
+        {
+            try
+            {
+                var networkStatus = _networkGraphService
+                    .GetNetworkStatus(gatewayDeviceId);
+
+                return Ok(new
+                {
+                    GatewayDevice = gatewayDeviceId,
+                    TotalDevices = networkStatus.Count,
+                    ConnectedDevices = networkStatus.Count(
+                        device => device.NetworkStatus == "Connected"),
+                    DisconnectedDevices = networkStatus.Count(
+                        device => device.NetworkStatus == "Disconnected"),
+                    UnreachableDevices = networkStatus.Count(
+                        device => device.NetworkStatus == "Unreachable from gateway"),
+                    Devices = networkStatus
+                });
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new
+                {
+                    message = ex.Message
+                });
+            }
+        }
+
     }
 
 }

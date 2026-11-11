@@ -150,5 +150,59 @@ namespace Smart_X_system_API.Services
             return minimumSpanningTree;
         }
 
+        public List<NetworkDeviceStatus> GetNetworkStatus(
+        string gatewayDeviceId)
+        {
+            if (string.IsNullOrWhiteSpace(gatewayDeviceId))
+            {
+                throw new ArgumentException(
+                    "A gateway device ID is required.");
+            }
+
+            if (!_graph.Vertices.ContainsKey(gatewayDeviceId))
+            {
+                throw new ArgumentException(
+                    $"Device '{gatewayDeviceId}' does not exist in the network graph.");
+            }
+
+            // Find all devices reachable from the selected gateway.
+            var reachableDevices = new HashSet<string>(
+                BreadthFirstSearch(gatewayDeviceId),
+                StringComparer.OrdinalIgnoreCase);
+
+            var networkStatus = new List<NetworkDeviceStatus>();
+
+            foreach (var sensor in _graph.Vertices.Values)
+            {
+                bool isReachable = reachableDevices.Contains(sensor.DeviceId);
+
+                string status;
+
+                if (!sensor.IsConnected)
+                {
+                    status = "Disconnected";
+                }
+                else if (!isReachable)
+                {
+                    status = "Unreachable from gateway";
+                }
+                else
+                {
+                    status = "Connected";
+                }
+
+                networkStatus.Add(new NetworkDeviceStatus
+                {
+                    DeviceId = sensor.DeviceId,
+                    SensorName = sensor.Name,
+                    IsConnected = sensor.IsConnected,
+                    IsReachableFromGateway = isReachable,
+                    NetworkStatus = status
+                });
+            }
+
+            return networkStatus;
+        }
+
     }
 }
