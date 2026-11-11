@@ -104,6 +104,20 @@ namespace Smart_X_system_API.Controllers
             }
         }
 
+        [HttpGet("topology")]
+        public IActionResult GetNetworkTopology()
+        {
+            var topology = _networkGraphService.GetNetworkTopology();
+
+            return Ok(new
+            {
+                TotalDevices = topology.Devices.Count,
+                TotalConnections = topology.Connections.Count,
+                Devices = topology.Devices,
+                Connections = topology.Connections
+            });
+        }
+
     }
 
 }

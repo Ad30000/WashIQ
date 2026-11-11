@@ -204,5 +204,26 @@ namespace Smart_X_system_API.Services
             return networkStatus;
         }
 
+        public NetworkTopologyResponse GetNetworkTopology()
+        {
+            // Retrieve all devices in the graph.
+            var devices = _graph.Vertices.Values.ToList();
+
+            // Retrieve each undirected physical connection only once.
+            var connections = _graph.AdjacencyList.Values
+                .SelectMany(edges => edges)
+                .Where(edge => string.Compare(
+                    edge.SourceDeviceId,
+                    edge.DestinationDeviceId,
+                    StringComparison.Ordinal) < 0)
+                .ToList();
+
+            return new NetworkTopologyResponse
+            {
+                Devices = devices,
+                Connections = connections
+            };
+        }
+
     }
 }
