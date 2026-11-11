@@ -91,5 +91,64 @@ namespace Smart_X_system_API.Services
 
             return traversalOrder;
         }
+
+
+        public List<NetworkEdge> PrimMinimumSpanningTree(string startDeviceId)
+        {
+            if (string.IsNullOrWhiteSpace(startDeviceId))
+            {
+                throw new ArgumentException("A starting device ID is required.");
+            }
+
+            if (!_graph.Vertices.ContainsKey(startDeviceId))
+            {
+                throw new ArgumentException(
+                    $"Device '{startDeviceId}' does not exist in the network graph.");
+            }
+
+            var minimumSpanningTree = new List<NetworkEdge>();
+            var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+
+            var priorityQueue = new PriorityQueue<NetworkEdge, double>();
+
+            // Start from the selected device.
+            visited.Add(startDeviceId);
+
+            // Add its available connections to the priority queue.
+            foreach (var edge in _graph.AdjacencyList[startDeviceId])
+            {
+                priorityQueue.Enqueue(edge, edge.PowerCost);
+            }
+
+            while (priorityQueue.Count > 0)
+            {
+                // Select the connection with the lowest power cost.
+                var currentEdge = priorityQueue.Dequeue();
+
+                string destination = currentEdge.DestinationDeviceId;
+
+                // Skip devices that have already been visited.
+                if (visited.Contains(destination))
+                {
+                    continue;
+                }
+
+                // Include the selected connection in the MST.
+                minimumSpanningTree.Add(currentEdge);
+                visited.Add(destination);
+
+                // Add connections from the newly visited device.
+                foreach (var edge in _graph.AdjacencyList[destination])
+                {
+                    if (!visited.Contains(edge.DestinationDeviceId))
+                    {
+                        priorityQueue.Enqueue(edge, edge.PowerCost);
+                    }
+                }
+            }
+
+            return minimumSpanningTree;
+        }
+
     }
 }
