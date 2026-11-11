@@ -8,6 +8,7 @@ namespace Smart_X_system_API.Services
         private class Node
         {
             public DateTime Timestamp { get; }
+
             public List<Telemetry> TelemetryRecords { get; } = new();
 
             public Node? Left { get; set; }
@@ -29,34 +30,50 @@ namespace Smart_X_system_API.Services
 
             lock (_sync)
             {
-                _root = InsertRecursive(_root, telemetry);
-            }
-        }
+                if (_root == null)
+                {
+                    _root = new Node(telemetry.RecordedAt, telemetry);
+                    return;
+                }
 
-        private static Node InsertRecursive(
-            Node? node,
-            Telemetry telemetry)
-        {
-            if (node == null)
-            {
-                return new Node(telemetry.RecordedAt, telemetry);
-            }
+                Node current = _root;
 
-            if (telemetry.RecordedAt < node.Timestamp)
-            {
-                node.Left = InsertRecursive(node.Left, telemetry);
-            }
-            else if (telemetry.RecordedAt > node.Timestamp)
-            {
-                node.Right = InsertRecursive(node.Right, telemetry);
-            }
-            else
-            {
-                // Multiple records can share the same timestamp.
-                node.TelemetryRecords.Add(telemetry);
-            }
+                while (true)
+                {
+                    if (telemetry.RecordedAt < current.Timestamp)
+                    {
+                        if (current.Left == null)
+                        {
+                            current.Left = new Node(
+                                telemetry.RecordedAt,
+                                telemetry);
 
-            return node;
+                            return;
+                        }
+
+                        current = current.Left;
+                    }
+                    else if (telemetry.RecordedAt > current.Timestamp)
+                    {
+                        if (current.Right == null)
+                        {
+                            current.Right = new Node(
+                                telemetry.RecordedAt,
+                                telemetry);
+
+                            return;
+                        }
+
+                        current = current.Right;
+                    }
+                    else
+                    {
+                        // Store records with identical timestamps together.
+                        current.TelemetryRecords.Add(telemetry);
+                        return;
+                    }
+                }
+            }
         }
 
         public List<Telemetry> GetByDateRange(
@@ -72,38 +89,44 @@ namespace Smart_X_system_API.Services
             lock (_sync)
             {
                 var results = new List<Telemetry>();
+                var stack = new Stack<Node>();
+                Node? current = _root;
 
-                SearchRange(_root, start, end, results);
+                while (current != null || stack.Count > 0)
+                {
+                    while (current != null)
+                    {
+                        if (current.Timestamp >= start)
+                        {
+                            stack.Push(current);
+                            current = current.Left;
+                        }
+                        else
+                        {
+                            // Ignore this node and its left subtree.
+                            current = current.Right;
+                        }
+                    }
+
+                    if (stack.Count == 0)
+                    {
+                        break;
+                    }
+
+                    current = stack.Pop();
+
+                    if (current.Timestamp > end)
+                    {
+                        break;
+                    }
+
+                    // Inclusive date-range boundaries.
+                    results.AddRange(current.TelemetryRecords);
+
+                    current = current.Right;
+                }
 
                 return results;
-            }
-        }
-
-        private static void SearchRange(
-            Node? node,
-            DateTime start,
-            DateTime end,
-            List<Telemetry> results)
-        {
-            if (node == null)
-            {
-                return;
-            }
-
-            if (node.Timestamp > start)
-            {
-                SearchRange(node.Left, start, end, results);
-            }
-
-            if (node.Timestamp >= start &&
-                node.Timestamp <= end)
-            {
-                results.AddRange(node.TelemetryRecords);
-            }
-
-            if (node.Timestamp < end)
-            {
-                SearchRange(node.Right, start, end, results);
             }
         }
     }
