@@ -1,6 +1,24 @@
-﻿
+﻿@using Smart_X_system.DTOs.NetworkTopology
+
 @{
     ViewData["Title"] = "Network Topology & Mesh Routing";
+
+    var networkStatus = ViewBag.NetworkStatus as NetworkStatusResponseDto;
+    var minimumSpanningTree = ViewBag.MinimumSpanningTree as MinimumSpanningTreeResponseDto;
+    var apiError = ViewBag.ApiError as string;
+
+    int connectedDevices = networkStatus?.ConnectedDevices ?? 0;
+    int totalDevices = networkStatus?.TotalDevices ?? 0;
+    int disconnectedDevices = networkStatus?.DisconnectedDevices ?? 0;
+    int unreachableDevices = networkStatus?.UnreachableDevices ?? 0;
+
+    bool hasNetworkData = networkStatus != null && minimumSpanningTree != null;
+
+    string overallStatus = hasNetworkData
+        ? disconnectedDevices == 0 && unreachableDevices == 0
+            ? "Healthy"
+            : "Attention Required"
+        : "Unavailable";
 }
 
 <div class="container-fluid">
@@ -14,6 +32,13 @@
         </p>
     </div>
 
+    @if (!string.IsNullOrEmpty(apiError))
+    {
+        <div class="alert alert-warning" role="alert">
+            <strong>Network API unavailable:</strong> @apiError
+        </div>
+    }
+
     <!-- Network Overview -->
     <div class="row g-3 mb-4">
 
@@ -21,8 +46,10 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <h6 class="text-muted">Connected Devices</h6>
-                    <h2>--</h2>
-                    <span class="text-muted">Network nodes</span>
+                    <h2>@(hasNetworkData ? connectedDevices : "--")</h2>
+                    <span class="text-muted">
+                        @(hasNetworkData ? $"Out of {totalDevices} registered devices" : "Network nodes")
+                    </span>
                 </div>
             </div>
         </div>
@@ -30,9 +57,11 @@
         <div class="col-md-4">
             <div class="card shadow-sm h-100">
                 <div class="card-body">
-                    <h6 class="text-muted">Network Connections</h6>
-                    <h2>--</h2>
-                    <span class="text-muted">Active mesh links</span>
+                    <h6 class="text-muted">MST Routing Connections</h6>
+                    <h2>@(hasNetworkData ? minimumSpanningTree!.TotalConnections : "--")</h2>
+                    <span class="text-muted">
+                        Minimum-cost spanning tree links
+                    </span>
                 </div>
             </div>
         </div>
@@ -41,30 +70,142 @@
             <div class="card shadow-sm h-100">
                 <div class="card-body">
                     <h6 class="text-muted">Network Status</h6>
-                    <h2>Pending</h2>
-                    <span class="text-muted">Awaiting topology integration</span>
+
+                    @if (hasNetworkData)
+                    {
+                        <h2 class="@(overallStatus == "Healthy" ? "text-success" : "text-warning")">
+                            @overallStatus
+                        </h2>
+                    }
+                    else
+                    {
+                        <h2 class="text-muted">Unavailable</h2>
+                    }
+
+                    <span class="text-muted">
+                        @if (hasNetworkData)
+                        {
+                            @($"{disconnectedDevices} disconnected, {unreachableDevices} unreachable")
+                        }
+                        else
+                        {
+                            @:Awaiting network data
+                        }
+                    </span>
                 </div>
             </div>
         </div>
 
     </div>
 
-    <!-- Network Topology -->
-    <div class="card shadow-sm mb-4">
-        <div class="card-header bg-white">
-            <h5 class="mb-0">Mesh Network Visualisation</h5>
+    @if (hasNetworkData)
+    {
+        <!-- Device Connectivity -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Device Connectivity</h5>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Device ID</th>
+                                <th>Sensor Name</th>
+                                <th>Connection</th>
+                                <th>Gateway Reachability</th>
+                                <th>Network Status</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var device in networkStatus!.Devices)
+                            {
+                                <tr>
+                                    <td>@device.DeviceId</td>
+                                    <td>@device.SensorName</td>
+
+                                    <td>
+                                        @if (device.IsConnected)
+                                        {
+                                            <span class="badge bg-success">Connected</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">Disconnected</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        @if (device.IsReachableFromGateway)
+                                        {
+                                            <span class="badge bg-success">Reachable</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">Unreachable</span>
+                                        }
+                                    </td>
+
+                                    <td>@device.NetworkStatus</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
 
-        <div class="card-body text-center py-5">
-            <p class="text-muted mb-2">
-                Network topology visualisation will appear here.
-            </p>
+        <!-- Minimum Spanning Tree -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-white">
+                <h5 class="mb-0">Minimum Spanning Tree – Prim's Algorithm</h5>
+            </div>
 
-            <span class="badge bg-secondary">
-                Topology engine in development
-            </span>
+            <div class="card-body">
+                <p class="text-muted">
+                    Minimum-cost connections calculated from gateway
+                    <strong>@minimumSpanningTree!.StartDevice</strong>.
+                </p>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>Source Device</th>
+                                <th>Destination Device</th>
+                                <th>Simulated Power Cost</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var connection in minimumSpanningTree.Connections)
+                            {
+                                <tr>
+                                    <td>@connection.SourceDeviceId</td>
+                                    <td>@connection.DestinationDeviceId</td>
+                                    <td>@connection.PowerCost</td>
+                                </tr>
+                            }
+                        </tbody>
+
+                        <tfoot>
+                            <tr class="fw-bold">
+                                <td colspan="2">Total Simulated Power Cost</td>
+                                <td>@minimumSpanningTree.TotalPowerCost</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <p class="text-muted small mb-0">
+                    These values represent simulated connection costs,
+                    not measured electrical power consumption.
+                </p>
+            </div>
         </div>
-    </div>
+    }
 
     <!-- Device Routing -->
     <div class="card shadow-sm mb-4">
