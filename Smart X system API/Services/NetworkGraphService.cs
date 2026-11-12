@@ -13,6 +13,7 @@ namespace Smart_X_system_API.Services
             BuildNetworkGraph();
         }
 
+        // OpenDSA, (n.d)
         private void BuildNetworkGraph()
         {
             // Add registered sensors as graph vertices.
@@ -92,7 +93,7 @@ namespace Smart_X_system_API.Services
             return traversalOrder;
         }
 
-
+        // Ray.Subarta, (2025)
         public List<NetworkEdge> PrimMinimumSpanningTree(string startDeviceId)
         {
             if (string.IsNullOrWhiteSpace(startDeviceId))
@@ -109,6 +110,7 @@ namespace Smart_X_system_API.Services
             var minimumSpanningTree = new List<NetworkEdge>();
             var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
+            // Microsoft,(n.d)
             var priorityQueue = new PriorityQueue<NetworkEdge, double>();
 
             // Start from the selected device.
@@ -227,3 +229,24 @@ namespace Smart_X_system_API.Services
 
     }
 }
+
+//Title: Graph Traversals
+//Author: OpenDSA
+//Date: (n.d)
+//Version: 1
+//Availability: https://opendsa.cs.vt.edu/ODSA/Books/pubbook/odsa-all-0013bb43-a12f-4ab3-9b86-73b317f1e37e/fall-2024/Public_OpenDSA_F24/html/GraphTraversal.html 
+
+
+// Ray.Subarta, (2025)
+//Title: Optimizing Networks with Minimum Spanning Tree in C#
+//Author: Ray, Subarta
+//Date: 2025
+//Version: 1
+//Availability: https://www.c-sharpcorner.com/article/optimizing-networks-with-minimum-spanning-tree-in-c-sharp?srsltid=AYCX9vLivLP-L06bjCOsQ5hnTrDXiNh38fMT3nfS2g1Bx3Pmy8H8jo_x 
+
+
+//Title: PriorityQueue<TElement,TPriority> Class
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/dotnet/api/system.collections.generic.priorityqueue-2?view=net-10.0 

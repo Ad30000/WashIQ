@@ -4,6 +4,7 @@ using Smart_X_system.Services;
 
 namespace Smart_X_system.Controllers
 {
+    // Microsoft, (n.d)
     public class NetworkTopologyController : Controller
     {
         private readonly NetworkGraphApiService _networkGraphApiService;
@@ -173,3 +174,12 @@ namespace Smart_X_system.Controllers
 
     }
 }
+
+
+//Title: Overview of ASP.NET Core MVC
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/mvc/overview?view=aspnetcore-10.0
+
+

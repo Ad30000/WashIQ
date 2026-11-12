@@ -5,10 +5,14 @@ namespace Smart_X_system_API.Models
 {
     public class NetworkGraph
     {
+
+        // Microsoft, (n.d)
         public Dictionary<string, Sensor> Vertices { get; } = new();
 
+        // Microsoft, (n.d)
         public Dictionary<string, List<NetworkEdge>> AdjacencyList { get; } = new();
 
+        // OpenDSA, (n.d) 
         public void AddVertex(Sensor sensor)
         {
             if (sensor == null)
@@ -28,6 +32,7 @@ namespace Smart_X_system_API.Models
             }
         }
 
+        // Fazrin, M.F.M, (2022)
         public void AddEdge(NetworkEdge edge)
         {
             if (edge == null)
@@ -69,3 +74,23 @@ namespace Smart_X_system_API.Models
         }
     }
 }
+
+//Title: Graphs Chapter Introduction
+//Author: OpenDSA
+//Date: (n.d)
+//Version: 1
+//Availability: https://opendsa-server.cs.vt.edu/ODSA/Books/pubbook/odsa-all/fall-2019/Public_Instance/html/GraphIntro.html 
+
+
+//Title: Make HTTP requests with IHttpClientFactory in ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-10.0
+
+
+//Title: Graphs in C#
+//Author: Fazrin, M.F.M 
+//Date: Dec 10, 2022
+//Version: 1
+//Availability: https://mfmfazrin.medium.com/directed-undirected-nodes-a4facce605fb

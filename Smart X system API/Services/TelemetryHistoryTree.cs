@@ -24,6 +24,7 @@ namespace Smart_X_system_API.Services
         private Node? _root;
         private readonly object _sync = new();
 
+        // Princeton, (n.d) 
         public void Insert(Telemetry telemetry)
         {
             ArgumentNullException.ThrowIfNull(telemetry);
@@ -76,6 +77,7 @@ namespace Smart_X_system_API.Services
             }
         }
 
+        // OpenDSA, (n.d) 
         public List<Telemetry> GetByDateRange(
             DateTime start,
             DateTime end)
@@ -131,3 +133,17 @@ namespace Smart_X_system_API.Services
         }
     }
 }
+
+//Title: Binary Search Trees
+//Author: Princeton
+//Date: (n.d)
+//Version: 1
+//Availability: https://algs4.cs.princeton.edu/32bst/
+
+
+
+//Title: Binary Search Trees
+//Author: OpenDSA
+//Date: (n.d)
+//Version: 1
+//Availability: https://opendsa.cs.vt.edu/ODSA/Books/CSC3280/html/BST.html 

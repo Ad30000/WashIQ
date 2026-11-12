@@ -19,6 +19,7 @@ namespace Smart_X_system.Services
             _logger = logger;
         }
 
+        // Microsoft, (n.d)
         public async Task<NetworkStatusResponseDto> GetNetworkStatusAsync(
             string gatewayDeviceId)
         {
@@ -30,6 +31,7 @@ namespace Smart_X_system.Services
                     ?? new());
         }
 
+        // Microsoft, (n.d)
         public async Task<MinimumSpanningTreeResponseDto>
             GetMinimumSpanningTreeAsync(string startDeviceId)
         {
@@ -41,6 +43,7 @@ namespace Smart_X_system.Services
                     ?? new());
         }
 
+        // Microsoft, (n.d)
         private async Task<T> ExecuteApiRequestAsync<T>(
             string operation,
             Func<Task<T>> request)
@@ -78,6 +81,7 @@ namespace Smart_X_system.Services
             }
         }
 
+        // Microsoft, (n.d)
         public async Task<NetworkTopologyResponseDto> GetNetworkTopologyAsync()
         {
             return await ExecuteApiRequestAsync(
@@ -88,7 +92,7 @@ namespace Smart_X_system.Services
                     ?? new());
         }
 
-
+        // Microsoft, (n.d)
         public async Task<BreadthFirstSearchResponseDto> GetBreadthFirstSearchAsync(
             string startDeviceId)
         {
@@ -138,7 +142,7 @@ namespace Smart_X_system.Services
                 });
         }
 
-
+        // Microsoft, (n.d)
         public async Task<List<TelemetryHistoryDto>> GetTelemetryHistoryAsync(
             DateTime start,
             DateTime end)
@@ -163,6 +167,11 @@ namespace Smart_X_system.Services
                     ?? new List<TelemetryHistoryDto>());
         }
 
-
     }
 }
+
+//Title: Make HTTP requests with IHttpClientFactory in ASP.NET Core
+//Author: Microsoft
+//Date: (n.d)
+//Version: 1
+//Availability: https://learn.microsoft.com/en-us/aspnet/core/fundamentals/http-requests?view=aspnetcore-10.0  
