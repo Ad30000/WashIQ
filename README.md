@@ -2,6 +2,8 @@
 
 WashIQ is a smart washing-machine monitoring system developed using ASP.NET Core MVC and ASP.NET Core Web API.
 
+The system provides sensor management, real-time telemetry processing, historical data retrieval, automated insights, and network topology monitoring through an integrated web application.
+
 The system allows users to:
 
 - View registered sensors.
@@ -11,9 +13,15 @@ The system allows users to:
 - Upload and download sensor configuration files, deployment photos, and hardware logs.
 - Perform context-aware assessments.
 - Receive recommendations based on sensor telemetry and user-provided context.
-- Process historical telemetry using advanced arrays and lists.
+- Process historical telemetry using advanced arrays, lists, and a Binary Search Tree.
 - Process different telemetry data types using generics and operator overloading.
 - Validate nested device deployment structures using recursion.
+- Monitor device connectivity through a network topology visualisation.
+- Perform Breadth-First Search (BFS) to identify reachable network devices.
+- Calculate a Minimum Spanning Tree (MST) using Prim's algorithm to determine minimum-cost network connections.
+- Retrieve historical sensor telemetry using timestamp-based date-range queries.
+- View automated insights and device-related alerts.
+
 
 ## System Architecture
 
@@ -36,6 +44,11 @@ The MVC application is responsible for:
 - Navigation
 - Calling the backend API
 - Displaying API results
+- Network topology visualisation
+- Historical telemetry search and filtering
+- BFS traversal results
+- Minimum Spanning Tree results
+- Displaying network connectivity and status
 
 The Web API is responsible for:
 
@@ -48,6 +61,12 @@ The Web API is responsible for:
 - Historical telemetry processing
 - Generic telemetry processing
 - Recursive deployment validation
+- Binary Search Tree historical telemetry indexing
+- Timestamp-based historical telemetry queries
+- Network graph management
+- Breadth-First Search traversal
+- Prim's Minimum Spanning Tree algorithm
+- Device connectivity analysis
 
 The MVC application communicates with the API using HTTP requests.
 
@@ -426,7 +445,6 @@ GET  /api/Attachments/{deviceId}/{id}/download
 ```text
 POST /api/Deployment/validate
 ```
-
 Swagger provides an interactive interface for testing these endpoints.
 
 ---
@@ -683,3 +701,358 @@ Business Logic and Data Processing
 ```
 
 The MVC project is responsible for presentation and communication with the API, while business rules and processing are implemented in the backend API.
+
+
+
+## Part 3: Historical Telemetry and Network Topology
+
+Part 3 extends WashIQ by introducing advanced data structures and graph algorithms to improve historical telemetry retrieval and network connectivity analysis.
+
+### 1. Historical Telemetry Management Using a Binary Search Tree
+
+WashIQ uses a Binary Search Tree (BST) to organise historical sensor telemetry according to its recorded timestamp.
+
+Each BST node contains:
+- A timestamp used as the node's key.
+- A list of telemetry records associated with that timestamp.
+- A left child containing earlier timestamps.
+- A right child containing later timestamps.
+
+When telemetry is received, it is inserted into the BST according to its timestamp. Records with identical timestamps are stored together in the same node.
+
+The system uses an iterative in-order traversal to retrieve telemetry within a specified date range. This returns matching records chronologically while avoiding unnecessary traversal of nodes outside the requested range.
+
+**Key functionality:**
+- Timestamp-based telemetry insertion.
+- Historical telemetry organisation.
+- Date-range searching.
+- Chronological result ordering.
+- Support for multiple records sharing a timestamp.
+
+**API endpoint:**
+
+`GET /api/telemetry/history/range?start={DateTime}&end={DateTime}`
+
+The endpoint returns historical telemetry records between the supplied start and end timestamps.
+
+### 2. IoT Network Topology Using a Graph
+
+WashIQ models its IoT sensor network as an undirected graph.
+
+- **Vertices:** Represent individual ESP32 sensor devices.
+- **Edges:** Represent wireless connections between devices.
+- **Edge weights:** Represent illustrative power-cost values associated with network connections.
+
+The graph is implemented using a dictionary and adjacency lists, allowing devices and their connections to be managed efficiently.
+
+The network topology visualisation displays the devices and their connections, together with connectivity information and calculated routing results.
+
+### 3. Breadth-First Search (BFS)
+
+Breadth-First Search is implemented to traverse the network and identify devices reachable from a specified starting device or gateway.
+
+The algorithm uses a queue to explore neighbouring devices level by level.
+
+**Key functionality:**
+- Identifies reachable network devices.
+- Displays the traversal order.
+- Helps assess network connectivity.
+- Supports identification of devices that cannot be reached from the selected starting point.
+
+**API endpoint:**
+
+`GET /api/NetworkGraph/bfs?startDeviceId={deviceId}`
+
+### 4. Minimum Spanning Tree Using Prim's Algorithm
+
+Prim's algorithm calculates a Minimum Spanning Tree (MST) for the connected component containing the selected starting device.
+
+The implementation uses a priority queue to select the lowest-cost available connection while expanding the tree.
+
+The resulting MST connects the reachable devices without unnecessary cycles while minimising the total edge weight.
+
+**Key functionality:**
+- Calculates minimum-cost network connections.
+- Uses a priority queue to select edges.
+- Avoids cycles in the resulting spanning tree.
+- Displays the selected connections and total cost.
+
+**API endpoint:**
+
+`GET /api/NetworkGraph/mst?startDeviceId={deviceId}`
+
+**Note:** The network edge weights are simulated power-cost values used to demonstrate weighted graph processing. They are not measurements of actual electrical power consumption.
+
+### 5. Network Connectivity Status
+
+WashIQ also evaluates device connectivity from a specified gateway. It combines graph reachability with each sensor's connection status to determine the overall network condition.
+
+**API endpoint:**
+
+`GET /api/NetworkGraph/status?gatewayDeviceId={deviceId}`
+
+### 6. Network Topology Endpoints
+
+The following endpoint retrieves the network graph and its device connections:
+
+`GET /api/NetworkGraph/topology`
+
+
+### Part 3: Historical Telemetry and Network Graph
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/api/telemetry/history/range?start={DateTime}&end={DateTime}` | Retrieves historical telemetry within a specified timestamp range. |
+| GET | `/api/NetworkGraph/topology` | Retrieves the network topology, including devices and their connections. |
+| GET | `/api/NetworkGraph/bfs?startDeviceId={deviceId}` | Performs Breadth-First Search from a selected device. |
+| GET | `/api/NetworkGraph/mst?startDeviceId={deviceId}` | Calculates the Minimum Spanning Tree using Prim's algorithm. |
+| GET | `/api/NetworkGraph/status?gatewayDeviceId={deviceId}` | Retrieves network connectivity information from a selected gateway. |
+
+Swagger provides an interactive interface for testing these endpoints.
+
+
+## Part 3: Testing and Verification
+
+The Part 3 functionality was tested using Swagger and the WashIQ MVC application.
+
+### 1. Historical Telemetry BST Testing
+
+The following scenarios were tested:
+
+| Test | Expected Result | Outcome |
+|---|---|---|
+| Retrieve seeded telemetry for ESP32-001 | Historical record is returned. | Passed |
+| Retrieve seeded telemetry for ESP32-002 | Historical record is returned. | Passed |
+| Retrieve seeded telemetry for ESP32-003 | Historical record is returned. | Passed |
+| Retrieve records within a date range | Matching records are returned chronologically. | Passed |
+| Search for a range with no matching records | An appropriate no-records message is displayed. | Passed |
+| Supply an invalid date range | An error is returned when the start date is after the end date. | Passed |
+| Insert new telemetry records | Records are created and included in subsequent history searches. | Passed |
+
+### 2. Breadth-First Search Testing
+
+BFS was tested using different starting devices.
+
+- Starting at ESP32-001 returned ESP32-001, ESP32-002 and ESP32-003.
+- Starting at ESP32-002 returned ESP32-002, ESP32-001 and ESP32-003.
+- Supplying an unknown device ID returned an informative error response.
+
+### 3. Minimum Spanning Tree Testing
+
+Prim's algorithm was tested using different starting devices.
+
+The resulting minimum spanning tree contained:
+
+| Connection | Power Cost |
+|---|---:|
+| ESP32-001 to ESP32-002 | 4 |
+| ESP32-002 to ESP32-003 | 2 |
+| **Total** | **6** |
+
+The algorithm returned the same minimum total cost when starting from ESP32-001 and ESP32-002.
+
+An invalid starting device was also tested and returned an informative error response.
+
+### 4. Network Connectivity Testing
+
+The network connectivity functionality was tested by temporarily marking ESP32-003 as disconnected.
+
+The application correctly reflected the change:
+- The disconnected device was displayed with a disconnected status.
+- The network showed 2 out of 3 connected devices.
+- The overall network status changed to Attention Required.
+
+The device was subsequently restored to its connected state.
+
+### 5. MVC Integration and Regression Testing
+
+The following functionality was checked after integrating Part 3:
+
+- Dashboard loading and navigation.
+- Sensor management.
+- Command Stream functionality.
+- Network Topology visualisation.
+- Network connectivity status.
+- BFS traversal results.
+- MST results.
+- Historical telemetry search and results.
+
+The solution was rebuilt successfully, and the browser console was checked for errors.
+
+
+
+## Part 3: Architectural Analysis
+
+WashIQ uses a two-layer architecture consisting of an ASP.NET Core MVC frontend and an ASP.NET Core Web API backend.
+
+The MVC layer handles presentation, user interaction and HTTP communication. The API layer manages business logic, telemetry processing and network algorithms.
+
+Part 3 extends the backend with two main data structures:
+
+- **Binary Search Tree:** Organises historical telemetry using timestamps.
+- **Undirected Weighted Graph:** Represents ESP32 devices and their wireless connections.
+
+This separation allows data processing to remain in the backend while the MVC application focuses on displaying results.
+
+
+### BST: Implementation
+
+Each BST node stores a timestamp, a list of telemetry records and references to its left and right children.
+
+The tree compares timestamps when inserting records. Earlier timestamps are placed to the left, later timestamps to the right, and identical timestamps are stored in the same node.
+
+Example from `TelemetryHistoryTree.cs`:
+
+```csharp
+if (telemetry.RecordedAt < current.Timestamp)
+{
+    current = current.Left;
+}
+else if (telemetry.RecordedAt > current.Timestamp)
+{
+    current = current.Right;
+}
+else
+{
+    current.TelemetryRecords.Add(telemetry);
+    return;
+}
+
+
+### BST: Performance Analysis
+
+Let n represent the number of unique timestamp nodes and h represent the tree height.
+
+| Operation | Average Case | Worst Case |
+|---|---:|---:|
+| Insertion | O(log n) | O(n) |
+| Date-range search | O(h + k) | O(n) |
+
+Here, k represents the number of matching telemetry records.
+
+A reasonably balanced tree provides faster insertion and searching. However, because this implementation is not self-balancing, inserting timestamps in an ordered sequence can produce a skewed tree.
+
+The iterative date-range search uses a stack and prunes branches outside the requested timestamp range. This avoids unnecessary traversal where the tree structure allows it.
+
+The implementation improves historical data organisation, although worst-case performance remains O(n).
+
+
+
+### Graph: Implementation
+
+The network is represented using an undirected weighted graph.
+
+- **Vertices:** Represent ESP32 sensor devices.
+- **Edges:** Represent wireless connections.
+- **Edge weights:** Represent simulated power-cost values.
+
+The graph uses two dictionaries:
+
+```csharp
+public Dictionary<string, Sensor> Vertices { get; } = new();
+
+public Dictionary<string, List<NetworkEdge>> AdjacencyList { get; } = new();
+```
+
+The adjacency list stores the connections belonging to each device. Each undirected connection is stored in both directions.
+
+This representation supports efficient device lookup and is suitable for networks where devices have relatively few connections.
+
+
+
+
+### BFS: Implementation and Performance
+
+Breadth-First Search identifies devices reachable from a selected starting device.
+
+The implementation uses:
+
+- `Queue<string>` to process devices in traversal order.
+- `HashSet<string>` to track visited devices.
+- `List<string>` to store the traversal result.
+
+Example from `NetworkGraphService.cs`:
+
+```csharp
+visited.Add(startDeviceId);
+queue.Enqueue(startDeviceId);
+
+while (queue.Count > 0)
+{
+    string currentDevice = queue.Dequeue();
+
+    traversalOrder.Add(currentDevice);
+
+    foreach (var edge in _graph.AdjacencyList[currentDevice])
+    {
+        string neighbour = edge.DestinationDeviceId;
+
+        if (visited.Add(neighbour))
+        {
+            queue.Enqueue(neighbour);
+        }
+    }
+}
+```
+
+**Time complexity:** O(V + E)
+
+**Space complexity:** O(V)
+
+Where V represents vertices and E represents edges.
+
+BFS scales linearly with the number of vertices and edges in the reachable network.
+
+
+
+### Prim's Algorithm: Implementation and Performance
+
+Prim's algorithm calculates a Minimum Spanning Tree for the connected component containing the selected starting device.
+
+The implementation uses a `PriorityQueue<NetworkEdge, double>` to prioritise connections with the lowest power-cost weight.
+
+Example from `NetworkGraphService.cs`:
+
+```csharp
+var priorityQueue = new PriorityQueue<NetworkEdge, double>();
+
+foreach (var edge in _graph.AdjacencyList[startDeviceId])
+{
+    priorityQueue.Enqueue(edge, edge.PowerCost);
+}
+
+while (priorityQueue.Count > 0)
+{
+    var currentEdge = priorityQueue.Dequeue();
+
+    string destination = currentEdge.DestinationDeviceId;
+
+    if (visited.Contains(destination))
+        continue;
+
+    minimumSpanningTree.Add(currentEdge);
+    visited.Add(destination);
+}
+```
+
+**Time complexity:** O((V + E) log E)
+
+**Space complexity:** O(V + E)
+
+The algorithm selects minimum-cost connections while avoiding cycles. The resulting tree connects all reachable vertices in the selected component with minimum total edge weight.
+
+
+
+### Performance Scaling Summary
+
+| Data Structure / Algorithm | Main Purpose | Time Complexity |
+|---|---|---|
+| BST insertion | Organise historical telemetry | Average O(log n), worst O(n) |
+| BST date-range search | Retrieve historical records | O(h + k) favourable case, O(n) worst case |
+| Dictionary lookup | Locate network devices | Average O(1) |
+| Breadth-First Search | Identify reachable devices | O(V + E) |
+| Prim's algorithm | Calculate minimum-cost connections | O((V + E) log E) |
+
+The BST provides timestamp-based organisation, while the graph algorithms analyse network connectivity and connection costs.
+
+As the number of telemetry records and network devices increases, these structures provide an organised approach to processing data. Actual performance depends on tree balance, network density and the number of records or connections being processed.
