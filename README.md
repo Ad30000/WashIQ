@@ -572,6 +572,10 @@ A database can be introduced in a future version for persistent storage.
 A simplified structure of the solution is:
 
 ```text
+# Project Structure
+
+A simplified structure of the solution is:
+
 WashIQ
 │
 ├── Smart_X_system
@@ -579,11 +583,15 @@ WashIQ
 │   ├── Controllers
 │   │   ├── ContextController.cs
 │   │   ├── SensorsController.cs
-│   │   └── TelemetryController.cs
+│   │   ├── TelemetryController.cs
+│   │   └── NetworkTopologyController.cs
 │   │
 │   ├── Models
 │   │   ├── Sensor.cs
 │   │   ├── Telemetry.cs
+│   │   ├── TelemetryHistoryDto.cs
+│   │   ├── NetworkDeviceStatusDto.cs
+│   │   ├── NetworkTopologyDto.cs
 │   │   ├── ContextAssessmentViewModel.cs
 │   │   └── RecommendationResponse.cs
 │   │
@@ -591,25 +599,15 @@ WashIQ
 │   │   ├── SensorApiService.cs
 │   │   ├── TelemetryApiService.cs
 │   │   ├── ContextApiService.cs
-│   │   └── AttachmentApiService.cs
+│   │   ├── AttachmentApiService.cs
+│   │   └── NetworkGraphApiService.cs
 │   │
 │   └── Views
 │       ├── Context
-│       │   ├── Assess.cshtml
-│       │   └── Results.cshtml
-│       │
 │       ├── Sensors
-│       │   ├── Index.cshtml
-│       │   ├── Details.cshtml
-│       │   └── Create.cshtml
-│       │
 │       ├── Telemetry
-│       │   └── Index.cshtml
-│       │
+│       ├── NetworkTopology
 │       └── Shared
-│           ├── _Layout.cshtml
-│           ├── _ValidationScriptsPartial.cshtml
-│           └── _ViewImports.cshtml
 │
 └── Smart_X_system_API
     │
@@ -618,7 +616,8 @@ WashIQ
     │   ├── SensorsController.cs
     │   ├── TelemetryController.cs
     │   ├── AttachmentsController.cs
-    │   └── DeploymentController.cs
+    │   ├── DeploymentController.cs
+    │   └── NetworkGraphController.cs
     │
     ├── Models
     │   ├── Sensor.cs
@@ -627,11 +626,17 @@ WashIQ
     │   ├── ContextAssessment.cs
     │   ├── RecommendationResponse.cs
     │   ├── SensorAttachment.cs
-    │   └── DeploymentNode.cs
+    │   ├── DeploymentNode.cs
+    │   ├── NetworkGraph.cs
+    │   ├── NetworkEdge.cs
+    │   ├── NetworkDeviceStatus.cs
+    │   └── NetworkTopologyResponse.cs
     │
     └── Services
         ├── SensorService.cs
         ├── TelemetryService.cs
+        ├── TelemetryHistoryTree.cs
+        ├── NetworkGraphService.cs
         ├── RecommendationService.cs
         ├── AttachmentService.cs
         ├── TelemetryBatchService.cs
