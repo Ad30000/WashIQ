@@ -922,7 +922,7 @@ else
     current.TelemetryRecords.Add(telemetry);
     return;
 }
-
+```
 
 ### BST: Performance Analysis
 
@@ -940,8 +940,6 @@ A reasonably balanced tree provides faster insertion and searching. However, bec
 The iterative date-range search uses a stack and prunes branches outside the requested timestamp range. This avoids unnecessary traversal where the tree structure allows it.
 
 The implementation improves historical data organisation, although worst-case performance remains O(n).
-
-
 
 ### Graph: Implementation
 
