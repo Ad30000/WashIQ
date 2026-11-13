@@ -1062,3 +1062,10 @@ The BST provides timestamp-based organisation, while the graph algorithms analys
 
 As the number of telemetry records and network devices increases, these structures provide an organised approach to processing data. Actual performance depends on tree balance, network density and the number of records or connections being processed.
 
+
+# Demo Video Final Part 3
+
+https://youtu.be/uLa00qFvoLw
+
+
+
